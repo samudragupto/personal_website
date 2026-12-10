@@ -194,6 +194,22 @@ export const experienceSections: Array<{
     title: "Hackathon",
     entries: [
       {
+        role: "ETHGlobal 2.0 Mumbai (36-Hour Build) — DarkTrace",
+        org: "ETHGlobal Mumbai",
+        period: "5-7 Nov 2026",
+        location: "Mumbai, Maharashtra, India",
+        details: [
+          "Built DarkTrace, a post-trade MEV forensics and automated restitution engine that pays sandwich-attack victims back.",
+          "Implemented custom Uniswap v4 hooks on Base Sepolia using EIP-1153 block-scoped transient storage, @arkiv-network/sdk proofs on the Arkiv Rabdi ledger, and Arc Studio SimulationRegistry + RebateVault on Arc Testnet for native USDC restitution.",
+        ],
+        skills: ["Solidity", "Uniswap v4", "EIP-1153", "Arkiv SDK", "Arc Studio", "Web3"],
+        links: [
+          { label: "Live App", href: "https://darktrace-lovat.vercel.app/" },
+          { label: "GitHub", href: "https://github.com/samudragupto/darktrace" },
+          { label: "ETHGlobal Showcase", href: "https://ethglobal.com/showcase/darktrace-2d5jk" },
+        ],
+      },
+      {
         role: "Top 10 Finalist - GenAI Zurich Hackathon 2026 (Remote)",
         org: "RegPilot",
         period: "2026",
@@ -376,7 +392,31 @@ export const TOP_FEATURED_PROJECTS: ProjectItem[] = [
 
 export const ALL_OTHER_PROJECTS: ProjectItem[] = [
   // ---------------------------------------------------------------------------
-  // 05 / GPU Universe Simulation
+  // 05 / DarkTrace (ETHGlobal 2.0 Mumbai)
+  // ---------------------------------------------------------------------------
+  {
+    id: "darktrace-mev-restitution",
+    title: "DarkTrace — Post-Trade MEV Forensics & Automated Restitution Engine",
+    subtitle: "Uniswap v4 Hooks (EIP-1153) + Arkiv Proofs + Arc USDC Restitution (ETHGlobal Mumbai)",
+    date: "Nov 2026",
+    featured: false,
+    problem:
+      "Liquidity providers and everyday swappers lose over $1B annually to MEV sandwich attacks, while existing defenses either add heavy gas overhead to every trade or only show analytics without returning funds.",
+    technicalApproach: [
+      "Built custom Uniswap v4 hooks deployed on Base Sepolia using block-scoped EIP-1153 transient storage to passively track intra-block tick movements without delaying normal swaps.",
+      "Integrated @arkiv-network/sdk to seal every extraction receipt as a tamper-evident proof on the Arkiv Rabdi ledger with live provenance.",
+      "Used Arc Studio to generate, test, and deploy SimulationRegistry and RebateVault on the Arc Testnet, powering a beneficiary-gated native USDC restitution system."
+    ],
+    measurableResult:
+      "Shipped end-to-end post-trade MEV detection, cryptographic proof sealing, and automated USDC victim restitution in 36 hours at ETHGlobal 2.0 Mumbai.",
+    tags: ["Web3", "DeFi", "Uniswap v4", "EIP-1153", "MEV Forensics"],
+    skills: ["Solidity", "Uniswap v4", "EIP-1153", "Arkiv SDK", "Arc Studio", "Base Sepolia", "USDC"],
+    github: "https://github.com/samudragupto/darktrace",
+    demo: "https://darktrace-lovat.vercel.app/"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 06 / GPU Universe Simulation
   // ---------------------------------------------------------------------------
   {
     id: "gpu-universe-sim",
@@ -653,7 +693,49 @@ export const technicalSkills = {
   ],
 };
 
-export const journeyEvents = [
+export interface JourneyEvent {
+  id: string;
+  track: "International" | "National";
+  title: string;
+  date: string;
+  location?: string;
+  summary: string;
+  details: string;
+  bullets?: string[];
+  skills: string[];
+  photos: string[];
+  videos: string[];
+  youtube?: string;
+  links?: Array<{ label: string; href: string }>;
+}
+
+export const journeyEvents: JourneyEvent[] = [
+  {
+    id: "pycon-africa-2026",
+    track: "International",
+    title: "Speaker — PyCon Africa 2026",
+    date: "Oct 2026",
+    location: "Kampala, Uganda",
+    summary: "Detecting Firmware Implants with Python-Assisted Bare-Metal Forensics.",
+    details:
+      "Main-track talk at PyCon Africa 2026 in Kampala, Uganda on identifying firmware-level implants that evade conventional OS-resident security tools.",
+    bullets: [
+      "Delivered a main-track talk on identifying firmware-level implants that evade conventional OS-resident security tools.",
+      "Demonstrated Python-assisted workflows for firmware-image acquisition, binary comparison, and analysis of low-level persistence mechanisms.",
+    ],
+    skills: [
+      "Technical Speaking",
+      "Firmware Forensics",
+      "Python",
+      "Binary Analysis",
+      "Bare-Metal Security",
+      "PyCon Africa",
+    ],
+    photos: [],
+    videos: [],
+    youtube: "https://youtu.be/sXrHpbm8WFg?si=FR6eVCOiSHJNLZw_",
+    links: [{ label: "Talk Recording", href: "https://youtu.be/sXrHpbm8WFg?si=FR6eVCOiSHJNLZw_" }],
+  },
   {
     id: "malaysia",
     track: "International",
@@ -683,6 +765,56 @@ export const journeyEvents = [
     videos: ["/images/journey/malaysia/video1.mp4", "/images/journey/malaysia/video2.mp4"],
   },
   {
+    id: "ethglobal-mumbai-darktrace",
+    track: "National",
+    title: "ETHGlobal 2.0 Mumbai — DarkTrace",
+    date: "5-7 Nov 2026",
+    location: "Mumbai, Maharashtra, India",
+    summary: "Built DarkTrace in 36 hours: post-trade MEV forensics and automated USDC restitution engine.",
+    details:
+      "Built at ETHGlobal 2.0 in Mumbai (36 hours) to tackle the $1B+ annual loss from MEV sandwich attacks without taxing normal swaps. Combined Uniswap v4 hooks using EIP-1153 transient storage on Base Sepolia, @arkiv-network/sdk tamper-evident proofs on the Arkiv Rabdi ledger, and Arc Studio SimulationRegistry & RebateVault on Arc Testnet for beneficiary-gated native USDC restitution.",
+    skills: [
+      "Uniswap v4 Hooks",
+      "EIP-1153 Transient Storage",
+      "Arkiv SDK",
+      "Arc Studio",
+      "MEV Forensics",
+      "Hackathon",
+    ],
+    photos: [],
+    videos: [],
+    links: [
+      { label: "Live App", href: "https://darktrace-lovat.vercel.app/" },
+      { label: "GitHub", href: "https://github.com/samudragupto/darktrace" },
+      { label: "ETHGlobal Showcase", href: "https://ethglobal.com/showcase/darktrace-2d5jk" },
+    ],
+  },
+  {
+    id: "stpi-chennai",
+    track: "National",
+    title: "STPI Chennai - Department of Data Science Industrial Visit",
+    date: "08 Apr 2026",
+    summary: "Industrial exposure visit to Software Technology Park of India (STPI), Taramani, Chennai.",
+    details:
+      "Department of Data Science organized this industrial visit for the 2024 batch at STPI, Taramani, Chennai. The visit covered STPI research initiatives, internship and placement opportunities, data center and networking infrastructure, startup incubation, and government IT-industry support programs. A technical seminar by Mr. Senthil and Mrs. Sangeetha from STPI helped students understand real IT work environments and practical career pathways.",
+    skills: [
+      "Industry Exposure",
+      "Data Center Fundamentals",
+      "Networking Infrastructure",
+      "Startup Incubation Awareness",
+      "Career Planning",
+      "Technical Seminar Participation",
+    ],
+    photos: [
+      "/images/journey/stpi/1.jpg",
+      "/images/journey/stpi/2.jpg",
+      "/images/journey/stpi/3.jpg",
+      "/images/journey/stpi/4.jpg",
+      "/images/journey/stpi/5.jpg",
+    ],
+    videos: [],
+  },
+  {
     id: "kerala",
     track: "National",
     title: "Kerala - IEI National Conference",
@@ -710,34 +842,9 @@ export const journeyEvents = [
     ],
     videos: [],
   },
-  {
-    id: "stpi-chennai",
-    track: "Industrial Visit",
-    title: "STPI Chennai - Department of Data Science Industrial Visit",
-    date: "08 Apr 2026",
-    summary: "Industrial exposure visit to Software Technology Park of India (STPI), Taramani, Chennai.",
-    details:
-      "Department of Data Science organized this industrial visit for the 2024 batch at STPI, Taramani, Chennai. The visit covered STPI research initiatives, internship and placement opportunities, data center and networking infrastructure, startup incubation, and government IT-industry support programs. A technical seminar by Mr. Senthil and Mrs. Sangeetha from STPI helped students understand real IT work environments and practical career pathways.",
-    skills: [
-      "Industry Exposure",
-      "Data Center Fundamentals",
-      "Networking Infrastructure",
-      "Startup Incubation Awareness",
-      "Career Planning",
-      "Technical Seminar Participation",
-    ],
-    photos: [
-      "/images/journey/stpi/1.jpg",
-      "/images/journey/stpi/2.jpg",
-      "/images/journey/stpi/3.jpg",
-      "/images/journey/stpi/4.jpg",
-      "/images/journey/stpi/5.jpg",
-    ],
-    videos: [],
-  },
 ];
 
-export const journeyTrackOrder = ["International", "National", "Industrial Visit"] as const;
+export const journeyTrackOrder = ["International", "National"] as const;
 
 export const awards = [
   {
