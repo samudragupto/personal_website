@@ -92,6 +92,7 @@ export default function App() {
   const [certFilter, setCertFilter] = useState<CertCategory>("all");
   const [publicationType, setPublicationType] = useState<"all" | PublicationType>("all");
   const [activeJourney, setActiveJourney] = useState("pycon-africa-2026");
+  const [showAllJourneyPhotos, setShowAllJourneyPhotos] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{ items: MediaItem[]; index: number } | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [lcLang, setLcLang] = useState<LeetLang>("python");
@@ -100,8 +101,8 @@ export default function App() {
   const [showAllPublications, setShowAllPublications] = useState(false);
   const [openCerts, setOpenCerts] = useState<Record<string, boolean>>({});
   const [openExperience, setOpenExperience] = useState<Record<string, boolean>>({
-    hackathon: false,
-    leadership: false,
+    hackathon: true,
+    leadership: true,
     internship: true,
   });
 
@@ -110,6 +111,7 @@ export default function App() {
   const [certMaxTranslate, setCertMaxTranslate] = useState(0);
   const [isDesktop, setIsDesktop] = useState(() => (typeof window !== "undefined" ? window.innerWidth >= 1024 : true));
   const journeyColRef = useRef<HTMLDivElement>(null);
+  const journeyClickLockRef = useRef(0);
   const awardsRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress: certScrollProgress } = useScroll({
@@ -359,6 +361,10 @@ export default function App() {
   }, [lcLang]);
 
   useEffect(() => {
+    setShowAllJourneyPhotos(false);
+  }, [activeJourney]);
+
+  useEffect(() => {
     const onResize = () => setIsDesktop(window.innerWidth >= 1024);
     onResize();
     window.addEventListener("resize", onResize);
@@ -388,6 +394,7 @@ export default function App() {
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (Date.now() < journeyClickLockRef.current) return;
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
@@ -396,8 +403,8 @@ export default function App() {
         if (id) setActiveJourney(id);
       },
       {
-        rootMargin: "-38% 0px -42% 0px",
-        threshold: [0.25, 0.5],
+        rootMargin: "-25% 0px -45% 0px",
+        threshold: [0.1, 0.35, 0.6],
       },
     );
 
@@ -829,9 +836,16 @@ export default function App() {
             <span className="od-eyebrow">04 / EXPERIENCE</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Experience / Roles</h2>
 
-            <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {experienceSections.map((section) => (
-                <article key={section.key} className="od-panel overflow-hidden rounded-xl">
+            <div className="mt-10 grid items-start gap-8 md:grid-cols-3">
+              {experienceSections.map((section, sectionIndex) => (
+                <motion.article
+                  key={section.key}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 26 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.5, delay: sectionIndex * 0.1 }}
+                  className="od-panel overflow-hidden rounded-xl"
+                >
                   <button
                     type="button"
                     onClick={() => setOpenExperience((prev) => ({ ...prev, [section.key]: !prev[section.key] }))}
@@ -850,14 +864,21 @@ export default function App() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3 }}
                         className="overflow-hidden border-t border-[#e0e7d8]/15 px-5 pb-5"
                       >
                         {section.entries.length === 0 ? (
                           <p className="pt-4 text-sm text-[#c0c9c3]/75">No internship entries added yet.</p>
                         ) : (
                           <div className="space-y-5 pt-4">
-                            {section.entries.map((entry) => (
-                              <div key={`${section.key}-${entry.role}`} className="space-y-2">
+                            {section.entries.map((entry, entryIndex) => (
+                              <motion.div
+                                key={`${section.key}-${entry.role}`}
+                                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.35, delay: entryIndex * 0.08 }}
+                                className="space-y-2 border-b border-[#e0e7d8]/10 pb-4 last:border-b-0 last:pb-0"
+                              >
                                 <p className="text-xs uppercase tracking-[0.14em] text-[#d7c79a]">{entry.period}</p>
                                 <h4 className="text-base font-semibold text-[#f0efe5]">{entry.role}</h4>
                                 <p className="text-sm text-[#d4dcd3]">{entry.org}</p>
@@ -892,14 +913,14 @@ export default function App() {
                                     ))}
                                   </div>
                                 ) : null}
-                              </div>
+                              </motion.div>
                             ))}
                           </div>
                         )}
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </article>
+                </motion.article>
               ))}
             </div>
           </section>
@@ -1197,7 +1218,7 @@ export default function App() {
             <span className="od-eyebrow">08 / LIFE JOURNEY</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Life Journey</h2>
 
-            <div className="mt-10 grid gap-10 lg:grid-cols-[0.95fr_1.2fr] lg:items-start">
+            <div className="mt-10 grid gap-10 lg:grid-cols-[0.85fr_1.3fr] lg:items-start">
               <div ref={journeyColRef} className="space-y-10 lg:space-y-14">
                 {groupedJourneyEvents.map((group) => (
                   <div key={group.track} className="space-y-4">
@@ -1208,7 +1229,10 @@ export default function App() {
                           key={event.id}
                           data-journey-id={event.id}
                           type="button"
-                          onClick={() => setActiveJourney(event.id)}
+                          onClick={() => {
+                            journeyClickLockRef.current = Date.now() + 700;
+                            setActiveJourney(event.id);
+                          }}
                           className={`od-panel w-full rounded-xl p-5 text-left transition ${
                             activeJourney === event.id ? "border-[#d7c79a]/80" : "opacity-75 hover:opacity-100"
                           }`}
@@ -1231,7 +1255,7 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="od-panel rounded-xl p-6 md:p-7 lg:sticky lg:top-[110px] lg:self-start">
+              <div className="od-panel rounded-xl p-6 md:p-7 lg:sticky lg:top-[110px] lg:max-h-[calc(100svh-12rem)] lg:self-start lg:overflow-y-auto">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeJourneyEntry.id}
@@ -1310,9 +1334,25 @@ export default function App() {
 
                     {activeJourneyEntry.photos.length > 0 ? (
                       <div>
-                        <p className="mb-3 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Photos ({activeJourneyEntry.photos.length})</p>
-                        <div className="grid gap-3 sm:grid-cols-3">
-                          {activeJourneyEntry.photos.map((photo, imageIndex) => {
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                          <p className="text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">
+                            Photos ({activeJourneyEntry.photos.length})
+                          </p>
+                          {activeJourneyEntry.photos.length > 6 ? (
+                            <button
+                              type="button"
+                              onClick={() => setShowAllJourneyPhotos((prev) => !prev)}
+                              className="text-[11px] uppercase tracking-[0.16em] text-[#f0efe5]/85 underline-offset-4 hover:text-[#d7c79a] hover:underline"
+                            >
+                              {showAllJourneyPhotos ? "Show less" : `Show all (${activeJourneyEntry.photos.length})`}
+                            </button>
+                          ) : null}
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                          {(showAllJourneyPhotos
+                            ? activeJourneyEntry.photos
+                            : activeJourneyEntry.photos.slice(0, 6)
+                          ).map((photo, imageIndex) => {
                             const journeyMedia: MediaItem[] = [
                               ...activeJourneyEntry.photos.map((src) => ({ type: "image" as const, src })),
                               ...activeJourneyEntry.videos.map((src) => ({ type: "video" as const, src })),
@@ -1325,7 +1365,8 @@ export default function App() {
                                 className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
                               >
                                 <img
-                                  src={photo}
+                                  src={encodeURI(photo)}
+                                  loading="lazy"
                                   alt={`${activeJourneyEntry.title} photo ${imageIndex + 1}`}
                                   className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
                                 />
@@ -2000,7 +2041,7 @@ export default function App() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.98 }}
                     transition={{ duration: 0.2 }}
-                    src={selectedMedia.items[selectedMedia.index].src}
+                    src={encodeURI(selectedMedia.items[selectedMedia.index].src)}
                     alt="Enlarged media preview"
                     className="od-panel max-h-[85vh] w-full rounded-xl object-contain p-2"
                   />
@@ -2011,7 +2052,7 @@ export default function App() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.98 }}
                     transition={{ duration: 0.2 }}
-                    src={selectedMedia.items[selectedMedia.index].src}
+                    src={encodeURI(selectedMedia.items[selectedMedia.index].src)}
                     controls
                     autoPlay
                     className="od-panel max-h-[85vh] w-full rounded-xl p-2"

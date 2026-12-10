@@ -138,6 +138,33 @@ export const certifications = [
 
 export const pinnedItems = [
   {
+    title: "ETHGlobal 2.0 Mumbai — DarkTrace",
+    period: "Nov 2026",
+    summary:
+      "Built DarkTrace in 36 hours at ETHGlobal 2.0 in Mumbai: a post-trade MEV forensics and automated restitution engine that pays sandwich-attack victims back in native USDC.",
+    details: [
+      "Uniswap Foundation: Built custom Uniswap v4 hooks on Base Sepolia using EIP-1153 block-scoped transient storage to passively track intra-block tick movements without taxing normal swaps.",
+      "Arkiv: Integrated @arkiv-network/sdk to seal every extraction receipt as a tamper-evident proof on the Arkiv Rabdi ledger with live provenance.",
+      "Arc: Used Arc Studio to deploy SimulationRegistry and RebateVault on the Arc Testnet for beneficiary-gated native USDC restitution.",
+    ],
+    links: [
+      { label: "Live App", href: "https://darktrace-lovat.vercel.app/" },
+      { label: "GitHub", href: "https://github.com/samudragupto/darktrace" },
+      { label: "ETHGlobal Showcase", href: "https://ethglobal.com/showcase/darktrace-2d5jk" },
+    ],
+  },
+  {
+    title: "Speaker — PyCon Africa 2026 (Kampala, Uganda)",
+    period: "Oct 2026",
+    summary:
+      "Delivered a main-track talk on Detecting Firmware Implants with Python-Assisted Bare-Metal Forensics, demonstrating workflows to catch implants that evade OS-resident security tools.",
+    details: [
+      "Delivered a main-track talk on identifying firmware-level implants that evade conventional OS-resident security tools.",
+      "Demonstrated Python-assisted workflows for firmware-image acquisition, binary comparison, and analysis of low-level persistence mechanisms.",
+    ],
+    links: [{ label: "Talk Recording", href: "https://youtu.be/sXrHpbm8WFg?si=FR6eVCOiSHJNLZw_" }],
+  },
+  {
     title: "RegPilot - Top 10 Finalist, GenAI Zurich Hackathon 2026",
     period: "2026",
     summary:
@@ -731,7 +758,27 @@ export const journeyEvents: JourneyEvent[] = [
       "Bare-Metal Security",
       "PyCon Africa",
     ],
-    photos: [],
+    // Drop photos in public/images/journey/pycon-africa/ and list paths below (e.g. "/images/journey/pycon-africa/1.jpg")
+    photos: [
+      "/images/journey/pycon-africa/1791598505392.jpg",
+      "/images/journey/pycon-africa/1791997961750.jpg",
+      "/images/journey/pycon-africa/1791997961790.jpg",
+      "/images/journey/pycon-africa/1791997961854.jpg",
+      "/images/journey/pycon-africa/1791997962153.jpg",
+      "/images/journey/pycon-africa/1791997962233.jpg",
+      "/images/journey/pycon-africa/1791997962380.jpg",
+      "/images/journey/pycon-africa/1791997962438.jpg",
+      "/images/journey/pycon-africa/1791997962496.jpg",
+      "/images/journey/pycon-africa/1791997963301.jpg",
+      "/images/journey/pycon-africa/1791997963343.jpg",
+      "/images/journey/pycon-africa/1791997963501.jpg",
+      "/images/journey/pycon-africa/1791997963837.jpg",
+      "/images/journey/pycon-africa/1791997963918.jpg",
+      "/images/journey/pycon-africa/IMG-20261012-WA0004.jpg",
+      "/images/journey/pycon-africa/WhatsApp Image 2026-10-08 at 16.58.54 (1).jpeg",
+      "/images/journey/pycon-africa/WhatsApp Image 2026-10-08 at 16.58.54.jpeg",
+      "/images/journey/pycon-africa/WhatsApp Image 2026-10-17 at 16.52.00.jpeg",
+    ],
     videos: [],
     youtube: "https://youtu.be/sXrHpbm8WFg?si=FR6eVCOiSHJNLZw_",
     links: [{ label: "Talk Recording", href: "https://youtu.be/sXrHpbm8WFg?si=FR6eVCOiSHJNLZw_" }],
@@ -781,7 +828,12 @@ export const journeyEvents: JourneyEvent[] = [
       "MEV Forensics",
       "Hackathon",
     ],
-    photos: [],
+    // Drop photos in public/images/journey/ethglobal-mumbai/ and list paths below (e.g. "/images/journey/ethglobal-mumbai/1.jpg")
+    photos: [
+      "/images/journey/ethglobal-mumbai/WhatsApp Image 2026-12-11 at 00.25.47 (1).jpeg",
+      "/images/journey/ethglobal-mumbai/WhatsApp Image 2026-12-11 at 00.25.47.jpeg",
+      "/images/journey/ethglobal-mumbai/WhatsApp Image 2026-12-11 at 00.25.51.jpeg",
+    ],
     videos: [],
     links: [
       { label: "Live App", href: "https://darktrace-lovat.vercel.app/" },
