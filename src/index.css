@@ -217,13 +217,42 @@ body {
   text-shadow: 0 2px 40px rgba(16, 44, 43, 0.35);
 }
 
+/* Odyssey Hero Masthead Departure */
+.od-hero-masthead {
+  opacity: max(0.15, var(--od-intro));
+  transform: translateY(calc((1 - var(--od-intro)) * -28px));
+  transition: opacity 0.12s linear, transform 0.12s linear;
+}
+
 /* Odyssey Portfolio Glass Surfaces (no backdrop-filter on scrolling cards for 60fps WebGL scroll) */
 .od-panel {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
   background: rgba(11, 29, 31, 0.88);
   border: 1px solid rgba(224, 231, 216, 0.17);
   box-shadow:
     0 24px 64px rgba(4, 19, 21, 0.45),
     inset 0 1px 0 rgba(240, 239, 229, 0.08);
+}
+
+.od-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    460px circle at var(--mx) var(--my),
+    rgba(215, 199, 154, 0.11),
+    transparent 65%
+  );
+}
+
+.od-panel:hover::before {
+  opacity: 1;
 }
 
 .od-panel-soft {
@@ -624,5 +653,9 @@ body {
   .odyssey-theme *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .od-hero-masthead {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

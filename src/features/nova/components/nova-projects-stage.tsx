@@ -217,9 +217,11 @@ function NovaField({
 export function NovaProjectsStage({
   projects,
   onActiveChange,
+  highlightedSkill,
 }: {
   projects: ProjectItem[];
   onActiveChange?: (active: boolean) => void;
+  highlightedSkill?: string | null;
 }) {
   const reduced = Boolean(useReducedMotion());
   const trackRef = useRef<HTMLDivElement>(null);
@@ -228,6 +230,7 @@ export function NovaProjectsStage({
   const [activeIndex, setActiveIndex] = useState(0);
   const [inView, setInView] = useState(true);
   const [showDemo, setShowDemo] = useState(false);
+  const [autoOrbit, setAutoOrbit] = useState(false);
 
   const signal = useRef<OrbitalSignal>({
     targetPhase: PROJECT_MORPH_PHASES[0],
@@ -263,6 +266,33 @@ export function NovaProjectsStage({
       onActiveChange?.(false);
     };
   }, [onActiveChange]);
+
+  useEffect(() => {
+    if (!inView || reduced || !autoOrbit) return;
+    const id = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % items.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [inView, reduced, autoOrbit, items.length]);
+
+  useEffect(() => {
+    if (!inView) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+
+      if (event.key === "ArrowLeft") {
+        setAutoOrbit(false);
+        setActiveIndex((prev) => Math.max(0, prev - 1));
+      } else if (event.key === "ArrowRight") {
+        setAutoOrbit(false);
+        setActiveIndex((prev) => Math.min(items.length - 1, prev + 1));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [inView, items.length]);
 
   useEffect(() => {
     const updateFromScroll = () => {
@@ -505,11 +535,23 @@ export function NovaProjectsStage({
               ) : null}
 
               <div className="flex flex-wrap gap-1.5">
-                {activeProject.skills.map((skill) => (
-                  <span key={skill} className="od-pill rounded px-2.5 py-1 text-xs text-[#f0efe5]/85">
-                    {skill}
-                  </span>
-                ))}
+                {activeProject.skills.map((skill) => {
+                  const isMatch =
+                    Boolean(highlightedSkill) &&
+                    skill.toLowerCase().includes(highlightedSkill!.toLowerCase());
+                  return (
+                    <span
+                      key={skill}
+                      className={`rounded px-2.5 py-1 text-xs ${
+                        isMatch
+                          ? "border border-[#d7c79a] bg-[#d7c79a]/20 text-[#f0efe5]"
+                          : "od-pill text-[#f0efe5]/85"
+                      }`}
+                    >
+                      {skill}
+                    </span>
+                  );
+                })}
               </div>
             </motion.article>
           </AnimatePresence>
@@ -554,7 +596,22 @@ export function NovaProjectsStage({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => selectProject(activeIndex - 1)}
+                onClick={() => setAutoOrbit((prev) => !prev)}
+                aria-pressed={autoOrbit}
+                className={`inline-flex h-8 items-center rounded border px-2.5 text-xs uppercase tracking-wider transition ${
+                  autoOrbit
+                    ? "border-[#d7c79a] bg-[#d7c79a]/18 text-[#f0efe5]"
+                    : "od-panel-soft text-[#c0c9c3] hover:text-[#f0efe5]"
+                }`}
+              >
+                Auto
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoOrbit(false);
+                  selectProject(activeIndex - 1);
+                }}
                 disabled={activeIndex === 0}
                 aria-label="Previous project"
                 className="od-panel-soft inline-flex h-8 items-center gap-1 rounded px-2.5 text-xs uppercase tracking-wider text-[#f0efe5] disabled:opacity-35"
@@ -564,7 +621,10 @@ export function NovaProjectsStage({
               </button>
               <button
                 type="button"
-                onClick={() => selectProject(activeIndex + 1)}
+                onClick={() => {
+                  setAutoOrbit(false);
+                  selectProject(activeIndex + 1);
+                }}
                 disabled={activeIndex === items.length - 1}
                 aria-label="Next project"
                 className="od-panel-soft inline-flex h-8 items-center gap-1 rounded px-2.5 text-xs uppercase tracking-wider text-[#f0efe5] disabled:opacity-35"

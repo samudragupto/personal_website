@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   AudioLines,
   ChevronDown,
@@ -19,11 +21,13 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import Lenis from "lenis";
 import { Analytics } from "@vercel/analytics/react";
 
 import TerrainScene, { type FlightSignal } from "@/features/odyssey/components/terrain-scene";
 import { NovaProjectsStage } from "@/features/nova/components/nova-projects-stage";
-import { CountUp } from "@/components/ui/MotionPrimitives";
+import { SingularityStage } from "@/features/singularity/components/singularity-stage";
+import { CountUp, MagneticLink } from "@/components/ui/MotionPrimitives";
 import {
   awards,
   certifications,
@@ -88,7 +92,8 @@ export default function App() {
   const [certFilter, setCertFilter] = useState<CertCategory>("all");
   const [publicationType, setPublicationType] = useState<"all" | PublicationType>("all");
   const [activeJourney, setActiveJourney] = useState("malaysia");
-  const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<{ items: MediaItem[]; index: number } | null>(null);
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [lcLang, setLcLang] = useState<LeetLang>("python");
   const [openDifficulty, setOpenDifficulty] = useState<Record<Level, boolean>>({ hard: false, medium: false, easy: false });
   const [showAllProjects, setShowAllProjects] = useState(false);
@@ -100,10 +105,27 @@ export default function App() {
     internship: false,
   });
 
+  const novaActiveRef = useRef(false);
+  const singularityActiveRef = useRef(false);
+
   const onStatus = useCallback((next: "ready" | "unavailable") => setStatus(next), []);
-  const handleNovaActive = useCallback((active: boolean) => {
-    signal.current.externalPause = active;
+  const syncExternalPause = useCallback(() => {
+    signal.current.externalPause = novaActiveRef.current || singularityActiveRef.current;
   }, []);
+  const handleNovaActive = useCallback(
+    (active: boolean) => {
+      novaActiveRef.current = active;
+      syncExternalPause();
+    },
+    [syncExternalPause],
+  );
+  const handleSingularityActive = useCallback(
+    (active: boolean) => {
+      singularityActiveRef.current = active;
+      syncExternalPause();
+    },
+    [syncExternalPause],
+  );
 
   const filteredCerts = useMemo(
     () => (certFilter === "all" ? certifications : certifications.filter((item) => item.category === certFilter)),
@@ -219,6 +241,18 @@ export default function App() {
     };
     document.addEventListener("visibilitychange", quiet);
 
+    let lenis: Lenis | null = null;
+    let lenisRaf = 0;
+    if (!media.matches) {
+      lenis = new Lenis({ duration: 1.05, smoothWheel: true, touchMultiplier: 1.2 });
+      lenis.on("scroll", update);
+      const raf = (time: number) => {
+        lenis?.raf(time);
+        lenisRaf = requestAnimationFrame(raf);
+      };
+      lenisRaf = requestAnimationFrame(raf);
+    }
+
     return () => {
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", scroll);
@@ -226,11 +260,32 @@ export default function App() {
       document.removeEventListener("fullscreenchange", full);
       document.removeEventListener("visibilitychange", quiet);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(lenisRaf);
+      lenis?.destroy();
       clearInterval(readout);
       void audio.current?.context.close();
       audio.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    const container = root.current;
+    if (!container) return;
+
+    const onPointerMove = (event: PointerEvent) => {
+      const target = (event.target as HTMLElement | null)?.closest(".od-panel") as HTMLElement | null;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const px = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      const py = ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+      target.style.setProperty("--mx", `${px.toFixed(1)}%`);
+      target.style.setProperty("--my", `${py.toFixed(1)}%`);
+    };
+
+    container.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => container.removeEventListener("pointermove", onPointerMove);
+  }, [shouldReduceMotion]);
 
   useEffect(() => {
     if (shouldReduceMotion) return;
@@ -271,11 +326,21 @@ export default function App() {
 
   useEffect(() => {
     if (!selectedMedia) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedMedia(null);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedMedia(null);
+      } else if (event.key === "ArrowLeft") {
+        setSelectedMedia((prev) =>
+          prev ? { ...prev, index: (prev.index - 1 + prev.items.length) % prev.items.length } : null,
+        );
+      } else if (event.key === "ArrowRight") {
+        setSelectedMedia((prev) =>
+          prev ? { ...prev, index: (prev.index + 1) % prev.items.length } : null,
+        );
+      }
     };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedMedia]);
 
   useEffect(() => {
@@ -347,6 +412,21 @@ export default function App() {
     } catch {
       setNotice("Full screen is unavailable in this browser.");
     }
+  };
+
+  const handleSkillSelect = (skill: string) => {
+    const next = selectedSkill === skill ? null : skill;
+    setSelectedSkill(next);
+    if (!next) return;
+    const query = next.toLowerCase();
+    const hasDropdownMatch = dropdownProjects.some(
+      (project) =>
+        project.skills.some((s) => s.toLowerCase().includes(query)) ||
+        project.title.toLowerCase().includes(query) ||
+        project.summary.toLowerCase().includes(query),
+    );
+    if (hasDropdownMatch) setShowAllProjects(true);
+    scrollToSection("projects");
   };
 
   const activeIndex = Math.max(0, navItems.findIndex((item) => item.id === activeSection));
@@ -452,7 +532,7 @@ export default function App() {
         <div className="relative z-[3] pt-24 pb-28">
           {/* 01 / HERO */}
           <section id="home" className="od-section mx-auto flex min-h-[calc(100svh-6rem)] w-full max-w-[1480px] flex-col justify-center px-6 py-16 sm:px-10 lg:px-14 xl:pl-16 xl:pr-24">
-            <div className="text-center">
+            <div className="od-hero-masthead text-center">
               <p className="od-eyebrow inline-flex items-center justify-center gap-3">
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#e7d7a8]" />
                 CUDA · AI INFRASTRUCTURE · LOW-LEVEL SECURITY
@@ -496,14 +576,14 @@ export default function App() {
                 </ul>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <a
+                  <MagneticLink
                     href="#projects"
                     className="inline-flex items-center gap-2 border border-[#d7c79a]/65 bg-[#d7c79a]/15 px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:bg-[#d7c79a]/25"
                   >
                     Explore Work
                     <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                  <a
+                  </MagneticLink>
+                  <MagneticLink
                     href="/assets/resume.pdf"
                     target="_blank"
                     rel="noreferrer"
@@ -511,14 +591,14 @@ export default function App() {
                   >
                     Resume / CV
                     <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                  <a
+                  </MagneticLink>
+                  <MagneticLink
                     href="mailto:arrhat@arrhat.com"
                     className="inline-flex items-center gap-2 border border-[#e0e7d8]/25 bg-[#f0efe5]/5 px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:border-[#d7c79a]/60"
                   >
                     Contact / Hire Me
                     <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
+                  </MagneticLink>
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-4 border-t border-[#e0e7d8]/15 pt-4 text-xs uppercase tracking-[0.16em] text-[#c0c9c3]">
@@ -586,20 +666,39 @@ export default function App() {
             </p>
 
             <div className="mt-10 grid gap-8 md:grid-cols-2">
-              {skillGroups.map((group) => (
-                <div key={group.title} className="od-panel rounded-xl p-6">
+              {skillGroups.map((group, groupIndex) => (
+                <motion.div
+                  key={group.title}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{ duration: 0.45, delay: groupIndex * 0.06 }}
+                  className="od-panel rounded-xl p-6"
+                >
                   <div className="flex items-center justify-between gap-3 border-b border-[#e0e7d8]/12 pb-3">
                     <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[#d7c79a]">{group.title}</h3>
                     <span className="font-mono text-xs text-[#c0c9c3]">{group.items.length}</span>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {group.items.map((skill) => (
-                      <span key={skill} className="od-pill rounded-md px-3 py-1.5 text-xs text-[#f0efe5]/90">
-                        {skill}
-                      </span>
-                    ))}
+                    {group.items.map((skill) => {
+                      const isSelected = selectedSkill === skill;
+                      return (
+                        <button
+                          key={skill}
+                          type="button"
+                          onClick={() => handleSkillSelect(skill)}
+                          className={`rounded-md px-3 py-1.5 text-xs transition ${
+                            isSelected
+                              ? "border border-[#d7c79a] bg-[#d7c79a]/20 text-[#f0efe5]"
+                              : "od-pill text-[#f0efe5]/90 hover:border-[#d7c79a]/55"
+                          }`}
+                        >
+                          {skill}
+                        </button>
+                      );
+                    })}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </section>
@@ -610,8 +709,15 @@ export default function App() {
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Featured</h2>
 
             <div className="mt-10 grid gap-8 md:grid-cols-2">
-              {pinnedItems.map((item) => (
-                <article key={item.title} className="od-panel rounded-xl p-6 md:p-7">
+              {pinnedItems.map((item, itemIndex) => (
+                <motion.article
+                  key={item.title}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{ duration: 0.45, delay: itemIndex * 0.06 }}
+                  className="od-panel rounded-xl p-6 md:p-7"
+                >
                   <div className="border-l-2 border-[#d7c79a]/75 pl-5">
                     <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#d7c79a]">
                       <Pin className="h-3.5 w-3.5" />
@@ -653,7 +759,7 @@ export default function App() {
                       </div>
                     ) : null}
                   </div>
-                </article>
+                </motion.article>
               ))}
             </div>
           </section>
@@ -731,10 +837,33 @@ export default function App() {
 
           {/* 05 / PROJECTS */}
           <section id="projects" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
-            <span className="od-eyebrow">05 / PROJECTS</span>
-            <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Projects</h2>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span className="od-eyebrow">05 / PROJECTS</span>
+                <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Projects</h2>
+              </div>
 
-            <NovaProjectsStage projects={topProjects} onActiveChange={handleNovaActive} />
+              {selectedSkill ? (
+                <div className="od-panel-soft inline-flex items-center gap-3 rounded-lg px-3.5 py-2 text-xs uppercase tracking-[0.14em] text-[#f0efe5]">
+                  <span>
+                    Filter: <strong className="text-[#d7c79a]">{selectedSkill}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSkill(null)}
+                    className="inline-flex items-center gap-1 text-[#c0c9c3] hover:text-[#f0efe5]"
+                  >
+                    Clear <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            <NovaProjectsStage
+              projects={topProjects}
+              onActiveChange={handleNovaActive}
+              highlightedSkill={selectedSkill}
+            />
 
             <div className="mt-10">
               <div>
@@ -756,8 +885,20 @@ export default function App() {
                       className="overflow-hidden"
                     >
                       <div className="mt-8 grid gap-8 md:grid-cols-2">
-                        {dropdownProjects.map((project) => (
-                          <article key={project.title} className="od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6 md:p-7">
+                        {dropdownProjects.map((project) => {
+                          const skillQuery = selectedSkill?.toLowerCase() ?? "";
+                          const isHighlighted =
+                            Boolean(skillQuery) &&
+                            (project.skills.some((s) => s.toLowerCase().includes(skillQuery)) ||
+                              project.title.toLowerCase().includes(skillQuery) ||
+                              project.summary.toLowerCase().includes(skillQuery));
+                          return (
+                          <article
+                            key={project.title}
+                            className={`od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6 md:p-7 ${
+                              isHighlighted ? "border-[#d7c79a]" : ""
+                            }`}
+                          >
                             <div className="space-y-3">
                               <p className="text-xs uppercase tracking-[0.16em] text-[#d7c79a]">{project.period}</p>
                               <h3 className="font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5]">{project.title}</h3>
@@ -833,7 +974,8 @@ export default function App() {
                               </div>
                             </div>
                           </article>
-                        ))}
+                          );
+                        })}
                       </div>
                     </motion.div>
                   )}
@@ -991,21 +1133,27 @@ export default function App() {
                   <div>
                     <p className="mb-3 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Photos ({activeJourneyEntry.photos.length})</p>
                     <div className="grid gap-3 sm:grid-cols-3">
-                      {activeJourneyEntry.photos.map((photo, imageIndex) => (
-                        <button
-                          key={photo}
-                          type="button"
-                          onClick={() => setSelectedMedia({ type: "image", src: photo })}
-                          className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
-                        >
-                          <img
-                            src={photo}
-                            alt={`${activeJourneyEntry.title} photo ${imageIndex + 1}`}
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
-                          />
-                          <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
-                        </button>
-                      ))}
+                      {activeJourneyEntry.photos.map((photo, imageIndex) => {
+                        const journeyMedia: MediaItem[] = [
+                          ...activeJourneyEntry.photos.map((src) => ({ type: "image" as const, src })),
+                          ...activeJourneyEntry.videos.map((src) => ({ type: "video" as const, src })),
+                        ];
+                        return (
+                          <button
+                            key={photo}
+                            type="button"
+                            onClick={() => setSelectedMedia({ items: journeyMedia, index: imageIndex })}
+                            className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
+                          >
+                            <img
+                              src={photo}
+                              alt={`${activeJourneyEntry.title} photo ${imageIndex + 1}`}
+                              className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                            />
+                            <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -1013,17 +1161,28 @@ export default function App() {
                     <div>
                       <p className="mb-3 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Videos ({activeJourneyEntry.videos.length})</p>
                       <div className="grid gap-3 sm:grid-cols-2">
-                        {activeJourneyEntry.videos.map((video) => (
-                          <button
-                            key={video}
-                            type="button"
-                            onClick={() => setSelectedMedia({ type: "video", src: video })}
-                            className="group relative aspect-video overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left"
-                          >
-                            <video src={video} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" muted playsInline />
-                            <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
-                          </button>
-                        ))}
+                        {activeJourneyEntry.videos.map((video, videoIndex) => {
+                          const journeyMedia: MediaItem[] = [
+                            ...activeJourneyEntry.photos.map((src) => ({ type: "image" as const, src })),
+                            ...activeJourneyEntry.videos.map((src) => ({ type: "video" as const, src })),
+                          ];
+                          return (
+                            <button
+                              key={video}
+                              type="button"
+                              onClick={() =>
+                                setSelectedMedia({
+                                  items: journeyMedia,
+                                  index: activeJourneyEntry.photos.length + videoIndex,
+                                })
+                              }
+                              className="group relative aspect-video overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left"
+                            >
+                              <video src={video} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" muted playsInline />
+                              <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1039,7 +1198,12 @@ export default function App() {
             <p className="mt-2 text-xs uppercase tracking-[0.26em] text-[#d7c79a]">AUDI DEST 2026</p>
 
             <div className="mt-10 grid gap-8 md:grid-cols-2">
-              {awards.map((award) => (
+              {awards.map((award) => {
+                const awardMedia: MediaItem[] = [
+                  ...award.photos.map((src) => ({ type: "image" as const, src })),
+                  ...award.videos.map((src) => ({ type: "video" as const, src })),
+                ];
+                return (
                 <article key={award.id} className="od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6">
                   <div>
                     <p className="text-xs uppercase tracking-[0.14em] text-[#d7c79a]">{award.date}</p>
@@ -1055,7 +1219,7 @@ export default function App() {
                           <button
                             key={photo}
                             type="button"
-                            onClick={() => setSelectedMedia({ type: "image", src: photo })}
+                            onClick={() => setSelectedMedia({ items: awardMedia, index })}
                             className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
                           >
                             <img
@@ -1073,11 +1237,16 @@ export default function App() {
                       <div>
                         <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Videos ({award.videos.length})</p>
                         <div className="grid gap-3">
-                          {award.videos.map((video) => (
+                          {award.videos.map((video, videoIndex) => (
                             <button
                               key={video}
                               type="button"
-                              onClick={() => setSelectedMedia({ type: "video", src: video })}
+                              onClick={() =>
+                                setSelectedMedia({
+                                  items: awardMedia,
+                                  index: award.photos.length + videoIndex,
+                                })
+                              }
                               className="group relative aspect-video overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left"
                             >
                               <video src={video} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" muted playsInline />
@@ -1089,7 +1258,8 @@ export default function App() {
                     ) : null}
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </section>
 
@@ -1362,23 +1532,45 @@ export default function App() {
             <span className="od-eyebrow">12 / CONTACT</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Contact</h2>
 
-            <div className="od-panel mt-8 inline-flex flex-wrap gap-4 rounded-xl p-6">
-              <a
-                href="mailto:arrhat@arrhat.com"
-                className="inline-flex items-center gap-2 border border-[#d7c79a]/65 bg-[#d7c79a]/15 px-5 py-3 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:bg-[#d7c79a]/25"
-              >
-                Email / Hire Me
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-              <a
-                href="/assets/resume.pdf"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 border border-[#e0e7d8]/25 bg-[#f0efe5]/5 px-5 py-3 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:border-[#d7c79a]/60"
-              >
-                Resume / CV
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+            <div className="mt-10 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+              <div className="od-panel space-y-6 rounded-xl p-6 md:p-8">
+                <p className="text-sm leading-relaxed text-[#d4dcd3]">
+                  Open to systems engineering, CUDA / GPU runtime, and AI infrastructure internships and research collaborations.
+                </p>
+
+                <div className="flex flex-wrap gap-4">
+                  <MagneticLink
+                    href="mailto:arrhat@arrhat.com"
+                    className="inline-flex items-center gap-2 border border-[#d7c79a]/65 bg-[#d7c79a]/15 px-5 py-3 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:bg-[#d7c79a]/25"
+                  >
+                    Email / Hire Me
+                    <ArrowUpRight className="h-4 w-4" />
+                  </MagneticLink>
+                  <MagneticLink
+                    href="/assets/resume.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 border border-[#e0e7d8]/25 bg-[#f0efe5]/5 px-5 py-3 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:border-[#d7c79a]/60"
+                  >
+                    Resume / CV
+                    <ArrowUpRight className="h-4 w-4" />
+                  </MagneticLink>
+                </div>
+
+                <div className="flex flex-wrap gap-4 border-t border-[#e0e7d8]/15 pt-4 text-xs uppercase tracking-[0.16em] text-[#c0c9c3]">
+                  <a href="https://github.com/samudragupto" target="_blank" rel="noreferrer" className="hover:text-[#f0efe5]">
+                    GitHub
+                  </a>
+                  <a href="https://www.linkedin.com/in/arrhatnag/" target="_blank" rel="noreferrer" className="hover:text-[#f0efe5]">
+                    LinkedIn
+                  </a>
+                  <a href="https://leetcode.com/u/Arrhat/" target="_blank" rel="noreferrer" className="hover:text-[#f0efe5]">
+                    LeetCode
+                  </a>
+                </div>
+              </div>
+
+              <SingularityStage onActiveChange={handleSingularityActive} />
             </div>
           </section>
 
@@ -1582,39 +1774,94 @@ export default function App() {
 
         {/* Media Lightbox Modal */}
         <AnimatePresence>
-          {selectedMedia && (
-            <motion.button
-              aria-label="Close media viewer"
+          {selectedMedia && selectedMedia.items[selectedMedia.index] ? (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Media viewer"
               className="fixed inset-0 z-[70] grid place-items-center bg-[#06191c]/90 p-6 backdrop-blur-md"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedMedia(null)}
             >
-              {selectedMedia.type === "image" ? (
-                <motion.img
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.25 }}
-                  src={selectedMedia.src}
-                  alt="Journey enlarged preview"
-                  className="od-panel max-h-[85vh] w-full max-w-5xl rounded-xl object-contain p-2"
-                />
-              ) : (
-                <motion.video
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.25 }}
-                  src={selectedMedia.src}
-                  controls
-                  autoPlay
-                  className="od-panel max-h-[85vh] w-full max-w-5xl rounded-xl p-2"
-                />
-              )}
-            </motion.button>
-          )}
+              <div
+                className="relative flex w-full max-w-5xl items-center justify-center"
+                onClick={(event) => event.stopPropagation()}
+              >
+                {selectedMedia.items.length > 1 ? (
+                  <button
+                    type="button"
+                    aria-label="Previous media"
+                    onClick={() =>
+                      setSelectedMedia((prev) =>
+                        prev ? { ...prev, index: (prev.index - 1 + prev.items.length) % prev.items.length } : null,
+                      )
+                    }
+                    className="od-panel-soft absolute left-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full text-[#f0efe5] hover:border-[#d7c79a]"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
+                ) : null}
+
+                {selectedMedia.items[selectedMedia.index].type === "image" ? (
+                  <motion.img
+                    key={selectedMedia.items[selectedMedia.index].src}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.2 }}
+                    src={selectedMedia.items[selectedMedia.index].src}
+                    alt="Enlarged media preview"
+                    className="od-panel max-h-[85vh] w-full rounded-xl object-contain p-2"
+                  />
+                ) : (
+                  <motion.video
+                    key={selectedMedia.items[selectedMedia.index].src}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.2 }}
+                    src={selectedMedia.items[selectedMedia.index].src}
+                    controls
+                    autoPlay
+                    className="od-panel max-h-[85vh] w-full rounded-xl p-2"
+                  />
+                )}
+
+                {selectedMedia.items.length > 1 ? (
+                  <button
+                    type="button"
+                    aria-label="Next media"
+                    onClick={() =>
+                      setSelectedMedia((prev) =>
+                        prev ? { ...prev, index: (prev.index + 1) % prev.items.length } : null,
+                      )
+                    }
+                    className="od-panel-soft absolute right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full text-[#f0efe5] hover:border-[#d7c79a]"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                ) : null}
+
+                <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
+                  {selectedMedia.items.length > 1 ? (
+                    <span className="rounded bg-[#0b1c1e]/80 px-2.5 py-1 font-mono text-xs text-[#d7c79a]">
+                      {selectedMedia.index + 1} / {selectedMedia.items.length}
+                    </span>
+                  ) : null}
+                  <button
+                    type="button"
+                    aria-label="Close media viewer"
+                    onClick={() => setSelectedMedia(null)}
+                    className="od-panel-soft inline-flex h-9 w-9 items-center justify-center rounded-full text-[#f0efe5] hover:border-[#d7c79a]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          ) : null}
         </AnimatePresence>
 
         <Analytics />
