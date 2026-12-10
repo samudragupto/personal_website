@@ -6,23 +6,17 @@ import * as THREE from "three";
 import { buildNovaShapes } from "../lib/shapes";
 import {
   parseGitHubRepo,
-  projectArtifacts,
-  projects as allProjects,
-  topProjectRoleContribution,
   toYouTubeEmbedUrl,
+  type ProjectItem,
 } from "@/data/portfolioData";
 
-type ProjectItem = (typeof allProjects)[number];
-
 const NOVA_COUNT = 18_000;
-// Maps the top 4 projects to Sphere (0), Torus Knot (2), Wave Field (3), and Galaxy (1).
-const PROJECT_MORPH_PHASES = [0, 2, 3, 1] as const;
 
 const ORBIT_LABELS = [
-  "GENESIS CUDA",
+  "TileMPPI",
+  "GENESIS",
+  "LLM Engine",
   "Vector Forth",
-  "TinyLlama CUDA",
-  "Universe Sim",
 ] as const;
 
 type OrbitalSignal = {
@@ -233,7 +227,7 @@ export function NovaProjectsStage({
   const [autoOrbit, setAutoOrbit] = useState(false);
 
   const signal = useRef<OrbitalSignal>({
-    targetPhase: PROJECT_MORPH_PHASES[0],
+    targetPhase: projects[0]?.shapePhase ?? 0,
     px: 0,
     py: 0,
     active: false,
@@ -243,9 +237,9 @@ export function NovaProjectsStage({
   const activeProject = items[activeIndex] ?? items[0];
 
   useEffect(() => {
-    signal.current.targetPhase = PROJECT_MORPH_PHASES[activeIndex] ?? 0;
+    signal.current.targetPhase = activeProject?.shapePhase ?? activeIndex;
     setShowDemo(false);
-  }, [activeIndex]);
+  }, [activeIndex, activeProject]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -442,75 +436,52 @@ export function NovaProjectsStage({
               className="space-y-4"
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs uppercase tracking-[0.16em] text-[#d7c79a]">{activeProject.period}</p>
+                <p className="text-xs uppercase tracking-[0.16em] text-[#d7c79a]">{activeProject.date}</p>
                 <span className="font-mono text-xs text-[#c0c9c3]">
                   {String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
                 </span>
               </div>
 
-              <h3 className="font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5] md:text-3xl">
-                {activeProject.title}
-              </h3>
+              <div>
+                <h3 className="font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5] md:text-3xl">
+                  {activeProject.title}
+                </h3>
+                <p className="mt-1 text-sm text-[#c0c9c3]">{activeProject.subtitle}</p>
+              </div>
 
-              {topProjectRoleContribution[activeProject.title] ? (
-                <div className="flex flex-wrap gap-2">
-                  <span className="border border-[#d7c79a]/40 bg-[#d7c79a]/12 px-2.5 py-1 text-xs text-[#f0efe5]">
-                    {topProjectRoleContribution[activeProject.title].role}
+              <div className="flex flex-wrap gap-1.5">
+                {activeProject.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="border border-[#d7c79a]/35 bg-[#d7c79a]/10 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-[#f0efe5]/90"
+                  >
+                    {tag}
                   </span>
-                  <span className="od-pill px-2.5 py-1 text-xs text-[#c0c9c3]">
-                    {topProjectRoleContribution[activeProject.title].contribution}
-                  </span>
-                </div>
-              ) : null}
+                ))}
+              </div>
 
-              {activeProject.evidence ? (
-                <div className="space-y-3 text-sm text-[#d4dcd3]">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Problem</p>
-                    <p className="mt-1 leading-relaxed">{activeProject.evidence.problem}</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Technical approach</p>
-                    <ul className="mt-1.5 space-y-1 text-[#c0c9c3]">
-                      {activeProject.evidence.approach.map((point) => (
-                        <li key={point} className="leading-relaxed">
-                          — {point}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Measurable result</p>
-                    <p className="mt-1 leading-relaxed text-[#f0efe5]/90">{activeProject.evidence.result}</p>
-                  </div>
+              <div className="space-y-3 text-sm text-[#d4dcd3]">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Problem</p>
+                  <p className="mt-1 leading-relaxed">{activeProject.problem}</p>
                 </div>
-              ) : (
-                <>
-                  <p className="text-sm leading-relaxed text-[#d4dcd3]">{activeProject.summary}</p>
-                  <ul className="space-y-1.5 text-sm text-[#c0c9c3]">
-                    {activeProject.highlights.map((point) => (
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Technical approach</p>
+                  <ul className="mt-1.5 space-y-1 text-[#c0c9c3]">
+                    {activeProject.technicalApproach.map((point) => (
                       <li key={point} className="leading-relaxed">
                         — {point}
                       </li>
                     ))}
                   </ul>
-                </>
-              )}
-
-              {projectArtifacts[activeProject.title]?.length ? (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {projectArtifacts[activeProject.title].map((artifact) => (
-                    <span
-                      key={artifact}
-                      className="border border-[#d7c79a]/35 bg-[#d7c79a]/8 px-2 py-0.5 text-[11px] uppercase tracking-wider text-[#f0efe5]/90"
-                    >
-                      {artifact}
-                    </span>
-                  ))}
                 </div>
-              ) : null}
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Measurable result</p>
+                  <p className="mt-1 leading-relaxed text-[#f0efe5]/90">{activeProject.measurableResult}</p>
+                </div>
+              </div>
 
-              {showDemo && activeProject.demoVideo ? (
+              {showDemo && activeProject.youtube ? (
                 <div className="overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/60 p-1.5">
                   <div className="mb-1.5 flex items-center justify-between px-1 text-[10px] uppercase tracking-wider text-[#c0c9c3]">
                     <span>Demo Video</span>
@@ -523,7 +494,7 @@ export function NovaProjectsStage({
                     </button>
                   </div>
                   <iframe
-                    src={toYouTubeEmbedUrl(activeProject.demoVideo)}
+                    src={toYouTubeEmbedUrl(activeProject.youtube)}
                     title={`${activeProject.title} demo video`}
                     loading="lazy"
                     className="aspect-video w-full rounded bg-black"
@@ -559,29 +530,31 @@ export function NovaProjectsStage({
           {/* Card Footer: Links + Prev/Next */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#e0e7d8]/15 pt-4">
             <div className="flex flex-wrap items-center gap-4">
-              {parseGitHubRepo(activeProject.link) ? (
+              {activeProject.github ? (
                 <a
-                  href={activeProject.link}
+                  href={activeProject.github}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#d7c79a] hover:text-[#f0efe5]"
                 >
-                  {parseGitHubRepo(activeProject.link)}
+                  {parseGitHubRepo(activeProject.github) || "GitHub"}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
-              ) : (
-                <a
-                  href={activeProject.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#d7c79a] hover:text-[#f0efe5]"
-                >
-                  GitHub
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              )}
+              ) : null}
 
-              {activeProject.demoVideo ? (
+              {activeProject.demo ? (
+                <a
+                  href={activeProject.demo}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#f0efe5]/85 hover:text-[#d7c79a]"
+                >
+                  Live Demo
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              ) : null}
+
+              {activeProject.youtube ? (
                 <button
                   type="button"
                   onClick={() => setShowDemo((prev) => !prev)}

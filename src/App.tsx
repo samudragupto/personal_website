@@ -29,11 +29,13 @@ import { NovaProjectsStage } from "@/features/nova/components/nova-projects-stag
 import { SingularityStage } from "@/features/singularity/components/singularity-stage";
 import { CountUp, MagneticLink } from "@/components/ui/MotionPrimitives";
 import {
+  ALL_OTHER_PROJECTS,
+  ALL_PROJECTS,
+  TOP_FEATURED_PROJECTS,
   awards,
   certifications,
   education,
   experienceSections,
-  featuredProjectTitles,
   findFirstYouTubeLink,
   journeyEvents,
   journeyTrackOrder,
@@ -43,8 +45,6 @@ import {
   parseGitHubRepo,
   parseProblemEntry,
   pinnedItems,
-  projectArtifacts,
-  projects,
   publications,
   roles,
   technicalSkills,
@@ -102,7 +102,7 @@ export default function App() {
   const [openExperience, setOpenExperience] = useState<Record<string, boolean>>({
     hackathon: false,
     leadership: false,
-    internship: false,
+    internship: true,
   });
 
   const novaActiveRef = useRef(false);
@@ -147,16 +147,6 @@ export default function App() {
     [],
   );
 
-  const topProjects = useMemo(
-    () => projects.filter((project) => featuredProjectTitles.includes(project.title)),
-    [],
-  );
-
-  const dropdownProjects = useMemo(
-    () => projects.filter((project) => !featuredProjectTitles.includes(project.title)),
-    [],
-  );
-
   const skillGroups = useMemo(
     () => [
       { title: "Languages", items: technicalSkills.languages },
@@ -189,7 +179,7 @@ export default function App() {
     () => [
       { value: "Top 10/93", label: "GenAI Zurich" },
       { value: "1", label: "Published Patent Application" },
-      { value: String(projects.length), label: "Projects Shipped" },
+      { value: String(ALL_PROJECTS.length), label: "Projects Shipped" },
       { value: String(leetcodeData.python.totals.total), label: "LeetCode Solved" },
       { value: String(publications.length), label: "Publications" },
     ],
@@ -419,11 +409,13 @@ export default function App() {
     setSelectedSkill(next);
     if (!next) return;
     const query = next.toLowerCase();
-    const hasDropdownMatch = dropdownProjects.some(
+    const hasDropdownMatch = ALL_OTHER_PROJECTS.some(
       (project) =>
         project.skills.some((s) => s.toLowerCase().includes(query)) ||
+        project.tags.some((t) => t.toLowerCase().includes(query)) ||
         project.title.toLowerCase().includes(query) ||
-        project.summary.toLowerCase().includes(query),
+        project.subtitle.toLowerCase().includes(query) ||
+        project.problem.toLowerCase().includes(query),
     );
     if (hasDropdownMatch) setShowAllProjects(true);
     scrollToSection("projects");
@@ -807,6 +799,15 @@ export default function App() {
                                     <li key={point}>— {point}</li>
                                   ))}
                                 </ul>
+                                {entry.skills && entry.skills.length > 0 ? (
+                                  <div className="flex flex-wrap gap-1.5 pt-2">
+                                    {entry.skills.map((skill) => (
+                                      <span key={skill} className="od-pill rounded px-2.5 py-0.5 text-[11px] text-[#f0efe5]/85">
+                                        {skill}
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : null}
                                 {entry.links.length > 0 ? (
                                   <div className="flex flex-wrap gap-3 pt-2">
                                     {entry.links.map((link) => (
@@ -860,7 +861,7 @@ export default function App() {
             </div>
 
             <NovaProjectsStage
-              projects={topProjects}
+              projects={TOP_FEATURED_PROJECTS}
               onActiveChange={handleNovaActive}
               highlightedSkill={selectedSkill}
             />
@@ -872,7 +873,7 @@ export default function App() {
                   onClick={() => setShowAllProjects((prev) => !prev)}
                   className="od-panel-soft inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:border-[#d7c79a]/60"
                 >
-                  {showAllProjects ? "Hide more projects" : `Show more projects (${dropdownProjects.length})`}
+                  {showAllProjects ? "Hide more projects" : `Show more projects (${ALL_OTHER_PROJECTS.length})`}
                   {showAllProjects ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                 </button>
 
@@ -885,95 +886,119 @@ export default function App() {
                       className="overflow-hidden"
                     >
                       <div className="mt-8 grid gap-8 md:grid-cols-2">
-                        {dropdownProjects.map((project) => {
+                        {ALL_OTHER_PROJECTS.map((project) => {
                           const skillQuery = selectedSkill?.toLowerCase() ?? "";
                           const isHighlighted =
                             Boolean(skillQuery) &&
                             (project.skills.some((s) => s.toLowerCase().includes(skillQuery)) ||
+                              project.tags.some((t) => t.toLowerCase().includes(skillQuery)) ||
                               project.title.toLowerCase().includes(skillQuery) ||
-                              project.summary.toLowerCase().includes(skillQuery));
+                              project.subtitle.toLowerCase().includes(skillQuery) ||
+                              project.problem.toLowerCase().includes(skillQuery));
                           return (
-                          <article
-                            key={project.title}
-                            className={`od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6 md:p-7 ${
-                              isHighlighted ? "border-[#d7c79a]" : ""
-                            }`}
-                          >
-                            <div className="space-y-3">
-                              <p className="text-xs uppercase tracking-[0.16em] text-[#d7c79a]">{project.period}</p>
-                              <h3 className="font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5]">{project.title}</h3>
-                              <p className="text-sm leading-relaxed text-[#d4dcd3]">{project.summary}</p>
-                              <ul className="space-y-1.5 pt-1 text-sm text-[#c0c9c3]">
-                                {project.highlights.map((point) => (
-                                  <li key={point} className="leading-relaxed">
-                                    — {point}
-                                  </li>
-                                ))}
-                              </ul>
+                            <article
+                              key={project.id}
+                              className={`od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6 md:p-7 ${
+                                isHighlighted ? "border-[#d7c79a]" : ""
+                              }`}
+                            >
+                              <div className="space-y-3">
+                                <p className="text-xs uppercase tracking-[0.16em] text-[#d7c79a]">{project.date}</p>
+                                <div>
+                                  <h3 className="font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5]">{project.title}</h3>
+                                  <p className="mt-1 text-sm text-[#c0c9c3]">{project.subtitle}</p>
+                                </div>
 
-                              {projectArtifacts[project.title]?.length ? (
-                                <div className="pt-2">
-                                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#c0c9c3]/75">Project Media</p>
-                                  <div className="mt-2 flex flex-wrap gap-2">
-                                    {projectArtifacts[project.title].map((artifact) => (
-                                      <span key={artifact} className="border border-[#d7c79a]/35 bg-[#d7c79a]/8 px-2.5 py-1 text-[11px] uppercase tracking-wider text-[#f0efe5]/90">
-                                        {artifact}
-                                      </span>
-                                    ))}
+                                <div className="flex flex-wrap gap-1.5">
+                                  {project.tags.map((tag) => (
+                                    <span
+                                      key={tag}
+                                      className="border border-[#d7c79a]/35 bg-[#d7c79a]/10 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-[#f0efe5]/90"
+                                    >
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+
+                                <div className="space-y-3 pt-1 text-sm text-[#d4dcd3]">
+                                  <div>
+                                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Problem</p>
+                                    <p className="mt-1 leading-relaxed">{project.problem}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Technical approach</p>
+                                    <ul className="mt-1.5 space-y-1 text-[#c0c9c3]">
+                                      {project.technicalApproach.map((point) => (
+                                        <li key={point} className="leading-relaxed">
+                                          — {point}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                  <div>
+                                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7c79a]">Measurable result</p>
+                                    <p className="mt-1 leading-relaxed text-[#f0efe5]/90">{project.measurableResult}</p>
                                   </div>
                                 </div>
-                              ) : null}
 
-                              {project.demoVideo ? (
-                                <div className="pt-2">
-                                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#c0c9c3]/75">Demo Window</p>
-                                  <div className="mt-2 w-full overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/60 p-1.5">
-                                    <iframe
-                                      src={toYouTubeEmbedUrl(project.demoVideo)}
-                                      title={`${project.title} demo video`}
-                                      loading="lazy"
-                                      className="aspect-video w-full rounded bg-black"
-                                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                      referrerPolicy="strict-origin-when-cross-origin"
-                                      allowFullScreen
-                                    />
+                                {project.youtube ? (
+                                  <div className="pt-2">
+                                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#c0c9c3]/75">Demo Window</p>
+                                    <div className="mt-2 w-full overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/60 p-1.5">
+                                      <iframe
+                                        src={toYouTubeEmbedUrl(project.youtube)}
+                                        title={`${project.title} demo video`}
+                                        loading="lazy"
+                                        className="aspect-video w-full rounded bg-black"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        referrerPolicy="strict-origin-when-cross-origin"
+                                        allowFullScreen
+                                      />
+                                    </div>
                                   </div>
-                                </div>
-                              ) : null}
+                                ) : null}
 
-                              {parseGitHubRepo(project.link) ? (
-                                <div className="pt-2">
-                                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#c0c9c3]/75">GitHub Preview</p>
-                                  <div className="od-pill mt-2 inline-flex min-w-[200px] items-center justify-between gap-3 rounded px-3 py-1.5 text-xs text-[#f0efe5]/85">
-                                    <span className="uppercase tracking-wider text-[#d7c79a]">repo</span>
-                                    <span className="font-mono text-[11px]">{parseGitHubRepo(project.link)}</span>
+                                {project.github && parseGitHubRepo(project.github) ? (
+                                  <div className="pt-2">
+                                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#c0c9c3]/75">GitHub Preview</p>
+                                    <div className="od-pill mt-2 inline-flex min-w-[200px] items-center justify-between gap-3 rounded px-3 py-1.5 text-xs text-[#f0efe5]/85">
+                                      <span className="uppercase tracking-wider text-[#d7c79a]">repo</span>
+                                      <span className="font-mono text-[11px]">{parseGitHubRepo(project.github)}</span>
+                                    </div>
                                   </div>
-                                </div>
-                              ) : null}
-                            </div>
-
-                            <div className="space-y-4 border-t border-[#e0e7d8]/12 pt-4">
-                              <div className="flex flex-wrap gap-2">
-                                {project.skills.map((skill) => (
-                                  <span key={skill} className="od-pill rounded px-2.5 py-1 text-xs text-[#f0efe5]/85">
-                                    {skill}
-                                  </span>
-                                ))}
-                              </div>
-                              <div className="flex flex-wrap items-center gap-4">
-                                <a href={project.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-[#d7c79a] hover:text-[#f0efe5]">
-                                  View link
-                                  <ArrowUpRight className="h-4 w-4" />
-                                </a>
-                                {project.demoVideo ? (
-                                  <a href={project.demoVideo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-[#d7c79a] hover:text-[#f0efe5]">
-                                    Demo video
-                                    <ArrowUpRight className="h-4 w-4" />
-                                  </a>
                                 ) : null}
                               </div>
-                            </div>
-                          </article>
+
+                              <div className="space-y-4 border-t border-[#e0e7d8]/12 pt-4">
+                                <div className="flex flex-wrap gap-2">
+                                  {project.skills.map((skill) => (
+                                    <span key={skill} className="od-pill rounded px-2.5 py-1 text-xs text-[#f0efe5]/85">
+                                      {skill}
+                                    </span>
+                                  ))}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-4">
+                                  {project.github ? (
+                                    <a href={project.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-[#d7c79a] hover:text-[#f0efe5]">
+                                      GitHub
+                                      <ArrowUpRight className="h-4 w-4" />
+                                    </a>
+                                  ) : null}
+                                  {project.demo ? (
+                                    <a href={project.demo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-[#d7c79a] hover:text-[#f0efe5]">
+                                      Live Demo
+                                      <ArrowUpRight className="h-4 w-4" />
+                                    </a>
+                                  ) : null}
+                                  {project.youtube ? (
+                                    <a href={project.youtube} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-[#d7c79a] hover:text-[#f0efe5]">
+                                      Demo video
+                                      <ArrowUpRight className="h-4 w-4" />
+                                    </a>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </article>
                           );
                         })}
                       </div>

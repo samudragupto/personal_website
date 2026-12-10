@@ -174,7 +174,21 @@ export const pinnedItems = [
   },
 ];
 
-export const experienceSections = [
+export type ExperienceEntry = {
+  role: string;
+  org: string;
+  period: string;
+  location: string;
+  details: string[];
+  skills?: string[];
+  links: Array<{ label: string; href: string }>;
+};
+
+export const experienceSections: Array<{
+  key: "hackathon" | "leadership" | "internship";
+  title: string;
+  entries: ExperienceEntry[];
+}> = [
   {
     key: "hackathon",
     title: "Hackathon",
@@ -218,243 +232,372 @@ export const experienceSections = [
   {
     key: "internship",
     title: "Internship",
-    entries: [],
-  },
-] as const;
-
-export const projects = [
-  {
-    title: "GENESIS: GPU-Accelerated Planetary Evolution & Ecosystem Simulator",
-    period: "Mar 2026 - Present",
-    summary:
-      "Architected and developed a massive-scale artificial life and planetary simulator written entirely in C++ and CUDA. Offloaded 100% of computational workload to the GPU to remove CPU-GPU bottlenecks and simulate millions of interacting entities in real-time.",
-    highlights: [
-      "Engineered a custom CUDA neural AI engine to evaluate 200,000+ unique MLPs in parallel with agent-specific weights decoded directly from VRAM.",
-      "Implemented NVIDIA Thrust radix sorting and spatial hashing for O(1) neighbor lookups and high-density collision handling.",
-      "Built GPU-native evolution loops: crossover, distance-based speciation, and cuRAND mutation across 256-float genomes.",
-      "Sustained approximately 0.35ms macro-ticks (~2,850 TPS) on RTX 4060 using multi-stream overlap of physics, AI, and ecosystem updates.",
+    entries: [
+      {
+        role: "Research Intern",
+        org: "Indian Institute of Technology, Madras",
+        period: "Nov 2026 - Present",
+        location: "Chennai, Tamil Nadu, India · On-site",
+        details: [
+          "Research internship focused on CUDA, Python, cuBLAS, Artificial Intelligence (AI), Machine Learning, and cuTile Python.",
+        ],
+        skills: [
+          "CUDA",
+          "Python (Programming Language)",
+          "cuBlas",
+          "Artificial Intelligence (AI)",
+          "Machine Learning",
+          "cuTile Python",
+        ],
+        links: [],
+      },
     ],
-    skills: ["C++", "CUDA", "GPU Kernels", "Neural Simulation", "Performance Engineering"],
-    link: "https://github.com/samudragupto/GENESIS-CUDA",
-    demoVideo: "https://youtu.be/ok9CsE8X-0I?si=5GSwlLlNeaHT0giB",
-    evidence: {
-      problem:
-        "Simulate massive artificial-life ecosystems without CPU-GPU bottlenecks while preserving real-time interactivity.",
-      approach: [
-        "Built a full CUDA-first architecture with custom GEMM kernels evaluating 200,000+ unique agent MLPs in parallel.",
-        "Used Thrust radix sorting + spatial hashing for O(1) neighborhood queries and high-density collision handling.",
-        "Implemented on-device genetic evolution with cuRAND mutation and distance-based speciation across 256-float genomes.",
-      ],
-      result: "Sustained ~0.35ms per macro-tick (~2,850 TPS) on RTX 4060 with multi-stream overlap of physics, AI, and ecosystem updates.",
-    },
-  },
-  {
-    title: "Vector Forth Kernel",
-    period: "Jan 2026 - Present",
-    summary:
-      "Vector Forth Kernel is a custom bare-metal x86-64 operating system built from scratch in C and x86-64 Assembly for deep systems-level understanding.",
-    highlights: [
-      "Implemented two-stage MBR bootloader with real-mode to long-mode transition and higher-half kernel mapping.",
-      "Built physical and virtual memory managers, IDT/PIC interrupts, keyboard/timer/VGA/serial drivers, and PCI enumeration.",
-      "Integrated a threaded-code Forth VM with runtime compilation and a persistent block filesystem with built-in visual editor.",
-      "Added SIMD-accelerated vector stack operations using 128-bit XMM registers.",
-    ],
-    skills: ["Operating Systems", "x86-64", "Assembly", "C", "SIMD"],
-    link: "https://github.com/samudragupto/vector-forth-kernel",
-    demoVideo: "https://youtu.be/89slxI0GuRA?si=agu9WRPFdG-2w2tL",
-    evidence: {
-      problem:
-        "Build a bare-metal x86-64 OS and language runtime from scratch to deeply understand boot, memory, interrupts, and execution model internals.",
-      approach: [
-        "Implemented two-stage MBR bootloader and full 16-bit real mode to 64-bit long mode transition with higher-half mapping.",
-        "Developed physical/virtual memory managers, IDT/PIC handling, PS/2/PIT/VGA/serial drivers, and PCI enumeration.",
-        "Integrated a threaded-code Forth VM with runtime compilation and SIMD vector stack operations using XMM registers.",
-      ],
-      result: "Delivered a working custom kernel stack with persistent block filesystem and runtime-compiled Forth execution on bare metal.",
-    },
-  },
-  {
-    title: "Custom TinyLlama CUDA Inference Runtime",
-    period: "2026",
-    summary:
-      "Built an end-to-end LLM inference runtime from HTTP request to tokenized input, CUDA decode, paged KV-cache management, and JSON response serving.",
-    highlights: [
-      "Implemented custom CUDA kernels with FP16/INT8 mixed precision for practical inference acceleration.",
-      "Designed paged KV-cache memory handling for autoregressive decode efficiency and lower memory churn.",
-      "Integrated tokenizer encode/decode and OpenAI-compatible chat completion HTTP API.",
-      "Validated TinyLlama-style weight loading and full GPU-backed text generation flow.",
-    ],
-    skills: ["CUDA", "C++", "LLM Infra", "KV Cache", "Inference Serving"],
-    link: "https://github.com/samudragupto/llm-cuda-engine-stable",
-    demoVideo: "https://youtu.be/7X0L90IBKgY?si=P44lYAcI4HOMIlq5",
-    evidence: {
-      problem:
-        "Understand and implement LLM inference internals beyond framework wrappers, from request handling to GPU decode and response serving.",
-      approach: [
-        "Implemented custom CUDA kernels with FP16/INT8 mixed precision and paged KV-cache for efficient autoregressive decoding.",
-        "Built tokenizer encode/decode path and integrated OpenAI-compatible HTTP API serving.",
-        "Designed end-to-end runtime path: HTTP request -> tokenizer -> CUDA decode -> KV cache -> generated JSON response.",
-      ],
-      result: "Produced a functional GPU-backed TinyLlama-style inference runtime with practical memory-aware serving behavior.",
-    },
-  },
-  {
-    title: "Firmware Implant Detector (x86 Assembly)",
-    period: "Jan 2026 - Feb 2026",
-    summary:
-      "Designed a bootable forensic security tool written fully in x86 Assembly (NASM) that audits firmware integrity directly from USB without relying on an operating system.",
-    highlights: [
-      "Implemented a multi-stage MBR bootloader and manual CPU mode switching between 16-bit real mode and 32-bit protected mode.",
-      "Configured GDT and memory handling for low-level forensic scan execution.",
-      "Added CRC32 baseline checks, implant signatures (LoJax, MosaicRegressor, HackingTeam), and entropy heuristics for packed payload detection.",
-      "Interacted directly with IVT, Option ROMs, BIOS Data Area, and raw disk sectors for persistence and integrity baselining.",
-    ],
-    skills: ["x86 Assembly", "NASM", "Firmware Security", "Forensics", "QEMU"],
-    link: "https://github.com/samudragupto/Firmware-Detector",
-    evidence: {
-      problem:
-        "Detect firmware-level persistence and implants from a trusted execution path that does not depend on the host operating system.",
-      approach: [
-        "Built a multi-stage USB boot flow in NASM with explicit mode switching between 16-bit real mode and 32-bit protected mode.",
-        "Implemented CRC32 integrity checks, implant signature scanning, and entropy heuristics for suspicious payload detection.",
-        "Interfaced directly with IVT, Option ROMs, BIOS Data Area, and raw disk sectors for baseline persistence and anomaly comparison.",
-      ],
-      result: "Validated bootable bare-metal forensic scanning in QEMU with repeatable firmware integrity baseline generation.",
-    },
-  },
-  {
-    title: "AI-Powered Predictive Maintenance System for Fleet Vehicles",
-    period: "Feb 2026 - Mar 2026",
-    summary:
-      "Developed an AI-powered predictive maintenance platform for connected fleet telemetry that predicts component failures and automates maintenance planning.",
-    highlights: [
-      "Implemented real-time telemetry ingestion and ML-driven failure prediction.",
-      "Built event-driven orchestration with Kafka and service-level diagnosis/cost/scheduling workflows.",
-      "Delivered fleet dashboarding and driver behavior analytics including UEBA-style monitoring.",
-    ],
-    skills: ["Python", "FastAPI", "Kafka", "PostgreSQL", "XGBoost", "React"],
-    link: "https://github.com/samudragupto/predictive-maintenance-system",
-  },
-  {
-    title: "GPU-Powered Real Time Universe Simulation",
-    period: "Mar 2026",
-    summary:
-      "Built a real-time universe simulation engine using C++, CUDA, OpenGL, and Barnes-Hut N-body gravity to visualize large particle systems interactively.",
-    highlights: [
-      "Integrated CUDA force computation with OpenGL rendering pipeline for real-time simulation.",
-      "Implemented runtime controls for bloom, trails, overlays, and camera modes.",
-      "Created performance-oriented branches to scale particle counts for stress scenarios.",
-    ],
-    skills: ["C++", "CUDA", "OpenGL", "Barnes-Hut", "Rendering"],
-    link: "https://github.com/samudragupto/universe-sim",
-    demoVideo: "https://youtu.be/KP0aLJnDQw4?si=ZcamAWxmvSh0aYo9",
-  },
-  {
-    title: "NutriScan: AI-Powered Grocery Analytics Platform",
-    period: "Jan 2026",
-    summary:
-      "Designed and deployed a full-stack SaaS application that audits grocery receipts for nutritional quality and spending efficiency using GenAI and computer vision.",
-    highlights: [
-      "Integrated Gemini workflows for context-aware dietary recommendations.",
-      "Built OCR pipeline converting receipts into structured JSON for analytics.",
-      "Shipped CI/CD with GitHub Actions and Docker-based environment consistency.",
-      "Combined OpenFoodFacts/USDA APIs with local SQLite for app-state and user flows.",
-    ],
-    skills: ["Python", "Gemini", "Streamlit", "OCR", "Docker", "CI/CD"],
-    link: "https://github.com/samudragupto/grocery_health_analyzer",
-  },
-  {
-    title: "Defence Portal",
-    period: "Nov 2025",
-    summary:
-      "AI-enabled defence cyber incident and safety portal focused on rapid triage, role-based intelligence views, and high-assurance security controls.",
-    highlights: [
-      "Designed multi-input threat detection flow across messages, URLs, docs, and media.",
-      "Specified defense-grade MFA stack (smart card, biometric, TOTP) and secure architecture layers.",
-      "Added emergency escalation workflow alignment for CERT-style response queues.",
-    ],
-    skills: ["Cybersecurity", "AI/ML", "React", "Node.js", "MongoDB", "Threat Intelligence"],
-    link: "https://github.com/samudragupto/Defence-Portal",
-  },
-  {
-    title: "Forest Rights Act - Decision Support System V1",
-    period: "Sep 2025 - Oct 2025",
-    summary:
-      "Built a fraud detection decision-support dashboard to streamline insurance and financial claim verification with ML-assisted risk prioritization.",
-    highlights: [
-      "Integrated REST APIs and WebSocket updates for real-time claim state synchronization.",
-      "Delivered interactive analyst workflows with filtering, action controls, and risk visibility.",
-      "Reduced manual review overhead through structured triage and model-backed recommendations.",
-    ],
-    skills: ["JavaScript", "REST APIs", "WebSocket", "Node.js", "Fraud Detection"],
-    link: "https://github.com/samudragupto/FRA-IMPLEMENTATION",
-  },
-  {
-    title: "Water Quality Intelligence System V3",
-    period: "Sep 2025 - Oct 2025",
-    summary:
-      "Developed a real-time water quality monitoring system that combines IoT ingestion, Flask dashboarding, and AI risk insights.",
-    highlights: [
-      "Implemented live sensor visualization and contamination risk alerting.",
-      "Added outbreak prediction workflows and trend-aware decision views.",
-      "Designed modular architecture for scaling and future integration.",
-    ],
-    skills: ["Python", "Flask", "IoT", "AI/ML", "Dashboard Engineering"],
-    link: "https://github.com/samudragupto/Water-Quality-Intelligence-System",
-  },
-  {
-    title: "Environmental Analysis Bot",
-    period: "University Project",
-    summary:
-      "Built a sensor-driven environmental monitoring bot using ESP8266/ESP32 ecosystem and embedded programming workflows.",
-    highlights: [
-      "Worked with NodeMCU ESP8266, ESP32-CAM, DHT11, MQ7, and motor driver modules.",
-      "Applied Arduino IDE-based control logic and embedded C programming practices.",
-      "Strengthened fundamentals in robotics integration and hardware-software interfacing.",
-    ],
-    skills: ["Embedded C", "Arduino", "ESP8266", "ESP32", "Sensors", "Robotics"],
-    link: "https://github.com/samudragupto",
   },
 ];
 
-export const projectArtifacts: Record<string, string[]> = {
-  "GENESIS: GPU-Accelerated Planetary Evolution & Ecosystem Simulator": [
-    "YouTube Walkthrough",
-    "GitHub Repository",
-    "Benchmark",
-    "System Architecture",
-  ],
-  "Vector Forth Kernel": ["Kernel Walkthrough", "Boot Sequence", "System Information", "Operations"],
-  "Custom TinyLlama CUDA Inference Runtime": ["Architecture Deep Dive", "CUDA Kernel Notes", "Serving API Flow"],
-  "AI-Powered Predictive Maintenance System for Fleet Vehicles": ["Dashboard", "Vehicle Details", "Cost Generator", "System Flow"],
-  "GPU-Powered Real Time Universe Simulation": ["YouTube Demo", "GitHub Repository", "Simulation Scenarios"],
-  "Firmware Implant Detector (x86 Assembly)": ["GitHub Repository", "Boot Flow", "Forensic Scan Output"],
-  "NutriScan: AI-Powered Grocery Analytics Platform": ["Source Code", "Live Demo", "Dashboard", "OCR Pipeline"],
-  "Defence Portal": ["Threat Dashboard", "Incident Workflow", "Security Architecture"],
-  "Forest Rights Act - Decision Support System V1": ["GitHub Repository", "Dashboard UI", "Realtime Monitoring"],
-  "Water Quality Intelligence System V3": ["GitHub Repository", "Alert Dashboard", "Trend Analytics"],
-  "Environmental Analysis Bot": ["Certificate", "Circuit Diagram", "Team Build"],
-};
+export interface ProjectItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  date: string;
+  featured: boolean;
+  shapePhase?: 0 | 1 | 2 | 3; // Top 4 mapped to Nova particle geometries
+  problem: string;
+  technicalApproach: string[];
+  measurableResult: string;
+  tags: string[];
+  skills: string[];
+  github?: string;
+  demo?: string;
+  youtube?: string;
+}
 
-export const topProjectRoleContribution: Record<string, { role: string; contribution: string }> = {
-  "GENESIS: GPU-Accelerated Planetary Evolution & Ecosystem Simulator": {
-    role: "Role: System Architect + CUDA Runtime Engineer",
-    contribution: "Contribution: Built the full GPU-first simulation core and performance path.",
+export const TOP_FEATURED_PROJECTS: ProjectItem[] = [
+  // ---------------------------------------------------------------------------
+  // 01 / TileMPPI (Phase 0: Particle Sphere)
+  // ---------------------------------------------------------------------------
+  {
+    id: "tilemppi-robotics-engine",
+    title: "TileMPPI: 16,384-Parallel-Universe Real-Time Robotics Control Engine",
+    subtitle: "L2-Cache-Resident Trajectory Optimization for Multi-Robot Systems",
+    date: "Nov 2026",
+    featured: true,
+    shapePhase: 0,
+    problem:
+      "Real-time non-convex trajectory optimization under uncertainty across high-dimensional robot dynamics suffers severe GPU memory bus thrashing and falls off L2 cache during large-scale stochastic rollouts.",
+    technicalApproach: [
+      "Fused stateless Philox+OU noise synthesis, SO(3) RK4 integration, 3D SDF collision barriers, and CVaR tail-risk cost into tiled kernels (TILE_K = 128), eliminating global roundtrips.",
+      "Engineered 5 interchangeable execution backends: canonical NVIDIA cuda.tile (@ct.kernel), custom AST + SRAM verifier/emulator (cutile_sim), OpenAI Triton, CUDA-Graph PyTorch (FP32/FP16/FP8), and deterministic NumPy.",
+      "Paired CPU 3D voxel A* global guidance with GPU MPPI across 3 kinematics platforms (6-DoF Quadrotor, 12-DoF Quadruped, 4-Drone Swarm) streamed over binary FastAPI WebSockets (TMPI) to a 120 FPS React/Three.js WebGL2 frontend.",
+      "Constructed strict multi-platform CI/CD pipelines (Ubuntu, Windows, Python 3.11/3.12, Node 20, ruff, mypy --strict, bandit, pytest, Docker)."
+    ],
+    measurableResult:
+      "Maintained total working set between 0.18 MB and 8.57 MB (fitting entirely inside RTX 4060's 32 MB L2 cache), slashed global memory traffic by 104.8x, and executed 16,384 parallel rollouts per step at real-time control frequencies.",
+    tags: ["Robotics", "CUDA", "Low-Level Systems", "L2-Cache", "Three.js"],
+    skills: ["CUDA", "Python", "C++", "cuda.tile", "Triton", "FastAPI", "Three.js", "Docker"],
+    github: "https://github.com/samudragupto/tilemppi"
   },
-  "Vector Forth Kernel": {
-    role: "Role: Kernel + Runtime Developer",
-    contribution: "Contribution: Implemented boot, memory, drivers, and Forth VM stack.",
-  },
-  "Custom TinyLlama CUDA Inference Runtime": {
-    role: "Role: Inference Systems Engineer",
-    contribution: "Contribution: Built CUDA decode path, KV-cache, tokenizer, and API serving.",
-  },
-  "GPU-Powered Real Time Universe Simulation": {
-    role: "Role: GPU Simulation Engineer",
-    contribution: "Contribution: Integrated CUDA N-body compute with OpenGL render pipeline.",
-  },
-};
 
+  // ---------------------------------------------------------------------------
+  // 02 / GENESIS (Phase 1: 4-Arm Galaxy)
+  // ---------------------------------------------------------------------------
+  {
+    id: "genesis-gpu-ecosystem",
+    title: "GENESIS: GPU-Accelerated Planetary Evolution & Ecosystem Simulator",
+    subtitle: "Massive-Scale Artificial Life & Environmental Physics in Pure CUDA",
+    date: "Mar 2026 – Apr 2026",
+    featured: true,
+    shapePhase: 1,
+    problem:
+      "Simulating massive artificial-life ecosystems without CPU-GPU bus bottlenecks while preserving real-time physical dynamics and neural decision-making interactivity.",
+    technicalApproach: [
+      "Built a full CUDA-first architecture with custom GEMM kernels evaluating 200,000+ unique agent MLPs in parallel directly from genome VRAM, bypassing cuBLAS limitations.",
+      "Implemented NVIDIA Thrust parallel radix sorting and spatial hashing for O(1) neighborhood queries, dynamic clustering, and high-density collision handling.",
+      "Simulated coupled environmental cellular automata: procedural Perlin noise terrain, thermal/hydraulic erosion, 2D heat diffusion, wind advection, and moisture transport over a 65k+ cell grid.",
+      "Engineered on-device genetic evolution with cuRAND mutation, crossover, and distance-based speciation across 256-float genomes without host interaction."
+    ],
+    measurableResult:
+      "Sustained ~0.35ms per macro-tick (~2,850 TPS) on an RTX 4060 with multi-stream overlap of physics, AI evaluation, and ecosystem updates with zero CPU readback.",
+    tags: ["CUDA", "Simulation", "A-Life", "Neural Networks", "C++"],
+    skills: ["CUDA", "C++", "NVIDIA Thrust", "Parallel Algorithms", "cuRAND", "Cellular Automata"],
+    github: "https://github.com/samudragupto/genesis"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 03 / LLM Inference Engine (Phase 2: Torus Knot)
+  // ---------------------------------------------------------------------------
+  {
+    id: "cuda-llm-inference-runtime",
+    title: "LLM Inference Engine (CUDA/C++ Systems-Level Runtime)",
+    subtitle: "Framework-Free Bare-Metal Transformer Serving Stack",
+    date: "Mar 2026 – Apr 2026",
+    featured: true,
+    shapePhase: 2,
+    problem:
+      "Dynamic memory allocation overhead, KV-cache memory fragmentation, and unoptimized memory-bandwidth bottlenecks restrict autoregressive LLM decoding throughput in general-purpose deep learning frameworks.",
+    technicalApproach: [
+      "Engineered block-indexed paged attention with a virtualized KV-cache manager to eliminate internal memory fragmentation during variable-length continuous batching.",
+      "Authored custom mixed-precision GEMM and GEMV compute kernels (FP16 + INT8) fused with RMSNorm and rotary position embedding (RoPE) forward passes.",
+      "Designed a custom slab GPU memory pool allocator to completely eradicate runtime cudaMalloc latency and virtual address space fragmentation.",
+      "Implemented an end-to-end token-by-token decode loop, custom BPE binary tokenizer, direct weight loader for TinyLlama, and an OpenAI-compatible non-blocking C++ HTTP server."
+    ],
+    measurableResult:
+      "Achieved up to ~131 tokens/sec on local consumer hardware with zero runtime memory fragmentation and sub-millisecond per-token kernel dispatch overhead.",
+    tags: ["LLM", "CUDA", "C++", "Paged Attention", "Inference Runtime"],
+    skills: ["CUDA", "C++", "Transformer Architecture", "PagedAttention", "Memory Management", "REST APIs"],
+    github: "https://github.com/samudragupto/cuda-llm-engine"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 04 / Vector Forth Kernel (Phase 3: Wave Field)
+  // ---------------------------------------------------------------------------
+  {
+    id: "vector-forth-kernel",
+    title: "Vector Forth Kernel: Bare-Metal x86-64 Operating System",
+    subtitle: "Custom OS with SIMD-Accelerated Forth Virtual Machine",
+    date: "Jan 2026 – Mar 2026",
+    featured: true,
+    shapePhase: 3,
+    problem:
+      "Modern operating system abstractions decouple developers from bare-metal hardware execution, preventing zero-overhead SIMD vector processing and low-level interrupt handling.",
+    technicalApproach: [
+      "Wrote a two-stage MBR bootloader transitioning execution from 16-bit Real Mode into 32-bit Protected Mode and ultimately 64-bit Long Mode.",
+      "Developed higher-half 4-level paging virtual memory managers, physical frame allocators, and IDT/PIC interrupt dispatchers from scratch in C and NASM.",
+      "Engineered a direct-threaded Forth virtual machine with an interactive runtime compiler, persistent disk-backed block filesystem, and visual terminal editor.",
+      "Implemented SIMD-accelerated vector stack operations leveraging 128-bit XMM registers alongside PCI bus enumeration and Intel E1000 NIC MMIO drivers."
+    ],
+    measurableResult:
+      "Cold boots to an interactive SIMD-capable Forth environment in sub-second execution times within minimal bare-metal footprint under pure QEMU and physical x86-64 hardware.",
+    tags: ["OS Dev", "x86-64 Assembly", "C", "Forth", "SIMD"],
+    skills: ["x86-64 Assembly", "C", "Operating Systems", "Memory Paging", "Bootloaders", "Hardware Drivers"],
+    github: "https://github.com/samudragupto/vector-forth-kernel"
+  }
+];
+
+export const ALL_OTHER_PROJECTS: ProjectItem[] = [
+  // ---------------------------------------------------------------------------
+  // 05 / GPU Universe Simulation
+  // ---------------------------------------------------------------------------
+  {
+    id: "gpu-universe-sim",
+    title: "GPU-Powered Real Time Universe Simulation",
+    subtitle: "Barnes-Hut N-Body Gravitational Engine with CUDA/OpenGL Interop",
+    date: "Mar 2026",
+    featured: false,
+    problem:
+      "O(N²) direct gravitational force evaluations degrade performance to unplayable levels when scaling particle counts to simulate large-scale galactic collisions.",
+    technicalApproach: [
+      "Implemented a parallel Barnes-Hut octree spatial decomposition algorithm directly on CUDA, reducing force evaluation complexity to O(N log N).",
+      "Interleaved CUDA compute with OpenGL shared Pixel and Vertex Buffer Objects (PBO/VBO) for direct zero-copy GPU memory rendering.",
+      "Authored custom GLSL post-processing pipelines supporting screen-space bloom, dynamic particle velocity trails, and free-fly camera modes."
+    ],
+    measurableResult:
+      "Maintained 60+ FPS interactive simulation and visual rendering across 100,000+ gravitational bodies on a single GPU.",
+    tags: ["CUDA", "OpenGL", "C++", "Astrophysics", "Graphics"],
+    skills: ["CUDA", "C++", "OpenGL", "Barnes-Hut Algorithm", "GLSL Shaders"],
+    github: "https://github.com/samudragupto/universe-sim",
+    youtube: "https://youtu.be/KP0aLJnDQw4"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 06 / PatchPilot
+  // ---------------------------------------------------------------------------
+  {
+    id: "patchpilot-ai-copilot",
+    title: "PatchPilot — AI-Powered Incident-to-PR Copilot",
+    subtitle: "Automated Root-Cause Analysis and Reviewer-Ready PR Generation",
+    date: "May 2026",
+    featured: false,
+    problem:
+      "Production outage response requires tedious log correlation, manual root-cause investigations, and slow patch drafting, causing prolonged system downtime.",
+    technicalApproach: [
+      "Integrated IBM watsonx Granite models with Graphify-driven AST dependency graphs for multi-hypothesis debugging across large codebases.",
+      "Engineered graph-traversal BFS algorithms calculating blast-radius heatmaps and module impact scores to quantify patch scope.",
+      "Built a full-stack Next.js real-time event streaming pipeline using Server-Sent Events (SSE) to display explainable reasoning traces.",
+      "Automated end-to-end pull request packaging, synthesizing code patches, regression unit tests, and rollback mitigation plans."
+    ],
+    measurableResult:
+      "Slashed Mean Time to Investigate (MTTI) and PR drafting latency from hours to under 90 seconds while generating verifiable, explainable blast-radius reports.",
+    tags: ["LLM", "Next.js", "watsonx", "DevOps", "Graph Analysis"],
+    skills: ["TypeScript", "Next.js", "IBM watsonx", "Graph Algorithms", "SSE", "Python"],
+    github: "https://github.com/samudragupto/patchpilot"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 07 / Q-GUARD
+  // ---------------------------------------------------------------------------
+  {
+    id: "q-guard-ids",
+    title: "Q-GUARD — AI-Powered GPU-Accelerated Intrusion Detection System",
+    subtitle: "Real-Time Deep Learning Traffic Inspection with TensorRT & SHAP",
+    date: "May 2026",
+    featured: false,
+    problem:
+      "High-throughput multi-gigabit network interfaces drop packets when conventional CPU-based intrusion detection software performs deep packet analysis.",
+    technicalApproach: [
+      "Engineered a deep neural network packet classification pipeline accelerated on CUDA GPUs with automated threshold tuning.",
+      "Exported PyTorch weights to ONNX models and built an optimized FP16 TensorRT inference pipeline via the ONNX Runtime GPU provider.",
+      "Implemented automated TreeSHAP/KernelSHAP explanation pipelines providing explainable AI (XAI) feature importance plots per alert.",
+      "Built an enterprise-ready containerized microservice architecture for continuous live traffic ingestion and threat isolation."
+    ],
+    measurableResult:
+      "Achieved sub-millisecond inference latency per packet burst with ultra-low false-positive rates running on FP16 TensorRT engines.",
+    tags: ["Cybersecurity", "TensorRT", "CUDA", "XAI", "ONNX"],
+    skills: ["Artificial Intelligence", "CUDA", "TensorRT", "Python", "ONNX", "SHAP", "Docker"],
+    github: "https://github.com/samudragupto/q-guard"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 08 / Fraud Investigation OpenEnv
+  // ---------------------------------------------------------------------------
+  {
+    id: "fraud-investigation-openenv",
+    title: "Fraud Investigation OpenEnv — RL Benchmark for Financial Fraud",
+    subtitle: "Sequential Multi-Step Reasoning Gym for Evaluating LLM Agents",
+    date: "Apr 2026",
+    featured: false,
+    problem:
+      "Standard static classification benchmarks fail to measure an autonomous AI agent's ability to navigate complex, multi-hop financial fraud rings.",
+    technicalApproach: [
+      "Designed an OpenEnv-compatible reinforcement learning environment modeling fraud discovery as a sequential, evidence-driven investigation.",
+      "Implemented dense reward shaping, deterministic grading baselines, and multi-account financial transaction ring generators.",
+      "Integrated Meta Llama 3.1-8B-Instruct reasoning agents alongside a PyTorch temporal anomaly detection model.",
+      "Packaged the entire environment into a Dockerized benchmarking suite deployed directly to Hugging Face Spaces."
+    ],
+    measurableResult:
+      "Established a reproducible benchmark exposing structural multi-hop reasoning breakdown in baseline LLM agents versus reward-shaped policies.",
+    tags: ["Reinforcement Learning", "LLM Agents", "PyTorch", "FinTech", "OpenEnv"],
+    skills: ["Python", "PyTorch", "Reinforcement Learning", "Llama 3.1", "Docker", "Hugging Face"],
+    github: "https://github.com/samudragupto/fraud-investigation-openenv"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 09 / RegPilot
+  // ---------------------------------------------------------------------------
+  {
+    id: "regpilot-compliance-agent",
+    title: "RegPilot — AI Compliance Agent for Swiss Finance",
+    subtitle: "Air-Gapped On-Premise Regulatory Gap Analysis Engine",
+    date: "Apr 2026",
+    featured: false,
+    problem:
+      "Strict Swiss banking regulations (FINMA) ban external cloud API data transmission while auditing internal banking policies against large volumes of legal text.",
+    technicalApproach: [
+      "Built a 100% air-gapped, zero-leakage local RAG pipeline using local Meta Llama 3.1 runtimes served via Ollama.",
+      "Integrated Qdrant vector database with dense semantic chunking optimized for complex bilingual Swiss legal statutes and internal PDFs.",
+      "Engineered an automated semantic gap analyzer matching statutory rules to corporate policies and drafting remediation procedures.",
+      "Shipped an interactive executive dashboard using Streamlit for compliance teams."
+    ],
+    measurableResult:
+      "Successfully processed and cross-referenced dense FINMA regulatory frameworks with zero data transmission outside local memory at 0 API cost.",
+    tags: ["Local AI", "RAG", "Privacy", "FinTech", "Qdrant"],
+    skills: ["Python", "Meta AI (Llama)", "Qdrant", "Ollama", "RAG", "Streamlit"],
+    github: "https://github.com/samudragupto/regpilot"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 10 / Firmware Implant Detector
+  // ---------------------------------------------------------------------------
+  {
+    id: "firmware-implant-detector",
+    title: "Firmware Implant Detector (Bare-Metal x86 Assembly)",
+    subtitle: "OS-Independent Bare-Metal Bootable Firmware Forensic Tool",
+    date: "Jan 2026 – Feb 2026",
+    featured: false,
+    problem:
+      "Kernel-level rootkits and compromised operating systems intercept standard security APIs to evade forensic detection.",
+    technicalApproach: [
+      "Wrote a multi-stage MBR bootloader in raw NASM assembly to initialize hardware and execute directly on bare metal without an OS.",
+      "Managed manual CPU mode switches between 16-bit Real Mode (BIOS interrupts) and 32-bit Protected Mode, configuring the GDT and A20 line.",
+      "Implemented bare-metal CRC32 integrity verification and entropy analysis heuristics to detect encrypted and packed malicious code.",
+      "Audited Interrupt Vector Tables (IVT), Option ROMs, and BIOS Data Areas (BDA) directly via memory-mapped I/O.",
+      "Developed a raw disk I/O driver to write baseline cryptographic signatures to dedicated physical sectors on the USB storage drive."
+    ],
+    measurableResult:
+      "Eliminated OS tampering risks, reliably detecting firmware implants (LoJax, MosaicRegressor) via independent physical sector verification.",
+    tags: ["Cybersecurity", "Assembly", "Forensics", "x86", "Bare-Metal"],
+    skills: ["x86 Assembly", "Systems Programming", "BIOS/MBR", "Reverse Engineering", "QEMU"],
+    github: "https://github.com/samudragupto/firmware-implant-detector"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 11 / Fleet Predictive Maintenance
+  // ---------------------------------------------------------------------------
+  {
+    id: "fleet-predictive-maintenance",
+    title: "AI-Powered Predictive Maintenance System for Fleet Vehicles",
+    subtitle: "Distributed Event-Driven IoT Telemetry & Fault Diagnosis Engine",
+    date: "Feb 2026 – Mar 2026",
+    featured: false,
+    problem:
+      "Unanticipated vehicle breakdowns in commercial logistics fleets result in high emergency repair expenses and fleet downtime.",
+    technicalApproach: [
+      "Built an event-driven telemetry ingestion engine using Apache Kafka to stream high-frequency sensor readings into FastAPI and Redis.",
+      "Trained XGBoost and Scikit-Learn models to predict component degradation and detect mechanical anomalies before critical failures.",
+      "Created an agentic orchestration layer automating diagnosis reporting, parts cost estimation, and service appointment scheduling.",
+      "Integrated User and Entity Behavior Analytics (UEBA) to identify abusive driving patterns that accelerate mechanical wear."
+    ],
+    measurableResult:
+      "Sub-second streaming telemetry evaluation across distributed fleets with high predictive accuracy on premature mechanical failures.",
+    tags: ["Machine Learning", "Kafka", "Distributed Systems", "IoT", "FastAPI"],
+    skills: ["Python", "Apache Kafka", "XGBoost", "FastAPI", "Redis", "PostgreSQL", "Docker"],
+    github: "https://github.com/samudragupto/fleet-predictive-maintenance"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 12 / NutriScan
+  // ---------------------------------------------------------------------------
+  {
+    id: "nutriscan-grocery-analytics",
+    title: "NutriScan: AI-Powered Grocery Analytics Platform",
+    subtitle: "Receipt OCR & Nutritional Optimization Platform",
+    date: "Jan 2026",
+    featured: false,
+    problem:
+      "Paper grocery receipts lack itemized nutritional breakdowns, making tracking grocery spending against health goals tedious and fragmented.",
+    technicalApproach: [
+      "Engineered a computer vision OCR pipeline converting unstructured, noisy receipt images into validated JSON schemas.",
+      "Integrated Google Gemini Flash models to function as an automated dietary analyst proposing recipe and ingredient substitutes.",
+      "Built a hybrid caching layer integrating SQLite with OpenFoodFacts and USDA REST APIs to reduce lookup latency.",
+      "Deployed a Streamlit dashboard with custom CSS and interactive Plotly tracking charts inside Docker containers via GitHub Actions."
+    ],
+    measurableResult:
+      "Extracted grocery receipt items with >95% accuracy and generated comprehensive dietary gap reports in under 2 seconds.",
+    tags: ["Computer Vision", "Gemini", "Full-Stack", "OCR", "Docker"],
+    skills: ["Python", "Google Gemini", "OCR", "Streamlit", "Docker", "SQLite", "Plotly"],
+    github: "https://github.com/samudragupto/grocery_health_analyzer",
+    demo: "https://groceryhealthanalyzer-znz9cycexnnrv9p8qcokc4.streamlit.app/"
+  },
+
+  // ---------------------------------------------------------------------------
+  // 13 / Taming the LLM
+  // ---------------------------------------------------------------------------
+  {
+    id: "taming-the-llm-testing-framework",
+    title: "Taming the LLM — Testing Framework for AI Agents",
+    subtitle: "Property-Based & Semantic Validation Suite for LLM Applications",
+    date: "Jan 2026",
+    featured: false,
+    problem:
+      "Non-deterministic stochastic responses from LLMs break traditional exact-match unit assertions in continuous integration pipelines.",
+    technicalApproach: [
+      "Authored a custom pytest plugin replacing exact-match assertions with semantic vector embedding cosine similarity metrics.",
+      "Implemented property-based testing with Hypothesis to enforce schema invariance and structural boundary criteria across outputs.",
+      "Constructed deterministic HTTP boundary mocking layers to isolate upstream model network variability during CI test runs.",
+      "Integrated automated security validation checks detecting prompt injection attempts, harmful completions, and safety guardrail breaches."
+    ],
+    measurableResult:
+      "Achieved 100% reproducible continuous integration pipelines for non-deterministic AI systems with automated prompt injection detection.",
+    tags: ["Testing", "LLM", "Python", "Pytest", "CI/CD"],
+    skills: ["Python", "pytest", "Hypothesis", "sentence-transformers", "CI/CD", "Security Guardrails"],
+    github: "https://github.com/samudragupto/taming-the-llm"
+  }
+];
+
+export const ALL_PROJECTS: ProjectItem[] = [
+  ...TOP_FEATURED_PROJECTS,
+  ...ALL_OTHER_PROJECTS
+];
 export const education = [
   {
     institute: "Dr MGR Educational and Research Institute",
@@ -891,10 +1034,3 @@ export function parseGitHubRepo(url: string) {
 export function findFirstYouTubeLink(links: Array<{ label: string; href: string }>) {
   return links.find((link) => toYouTubeEmbedUrl(link.href));
 }
-
-export const featuredProjectTitles = [
-  "GENESIS: GPU-Accelerated Planetary Evolution & Ecosystem Simulator",
-  "Vector Forth Kernel",
-  "Custom TinyLlama CUDA Inference Runtime",
-  "GPU-Powered Real Time Universe Simulation",
-];
