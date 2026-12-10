@@ -14,7 +14,7 @@ import {
 
 type ProjectItem = (typeof allProjects)[number];
 
-const NOVA_COUNT = 36_000;
+const NOVA_COUNT = 18_000;
 // Maps the top 4 projects to Sphere (0), Torus Knot (2), Wave Field (3), and Galaxy (1).
 const PROJECT_MORPH_PHASES = [0, 2, 3, 1] as const;
 
@@ -158,7 +158,7 @@ function NovaField({
       uPhase: { value: 0 },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uForce: { value: 0 },
-      uSize: { value: 1.95 },
+      uSize: { value: 2.35 },
     }),
     [],
   );
@@ -214,7 +214,13 @@ function NovaField({
   );
 }
 
-export function NovaProjectsStage({ projects }: { projects: ProjectItem[] }) {
+export function NovaProjectsStage({
+  projects,
+  onActiveChange,
+}: {
+  projects: ProjectItem[];
+  onActiveChange?: (active: boolean) => void;
+}) {
   const reduced = Boolean(useReducedMotion());
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -243,13 +249,20 @@ export function NovaProjectsStage({ projects }: { projects: ProjectItem[] }) {
     if (!el) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]) setInView(entries[0].isIntersecting);
+        if (entries[0]) {
+          const visible = entries[0].isIntersecting;
+          setInView(visible);
+          onActiveChange?.(visible);
+        }
       },
       { rootMargin: "160px 0px" },
     );
     observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      onActiveChange?.(false);
+    };
+  }, [onActiveChange]);
 
   useEffect(() => {
     const updateFromScroll = () => {
@@ -310,20 +323,20 @@ export function NovaProjectsStage({ projects }: { projects: ProjectItem[] }) {
     <div ref={trackRef} className="relative mt-8 lg:h-[320vh]">
       <div
         ref={stageRef}
-        className="grid gap-6 lg:sticky lg:top-[96px] lg:h-[calc(100svh-11rem)] lg:grid-cols-[1.02fr_1fr] lg:items-center"
+        className="grid gap-8 lg:sticky lg:top-[96px] lg:h-[calc(100svh-10.5rem)] lg:grid-cols-[1.05fr_1fr] lg:items-center"
       >
         {/* Left: Orbital Nova Stage */}
         <div
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
-          className="od-panel relative flex h-[340px] items-center justify-center overflow-hidden rounded-xl sm:h-[390px] lg:h-full lg:max-h-[580px]"
+          className="od-panel relative flex h-[340px] items-center justify-center overflow-hidden rounded-xl sm:h-[390px] lg:h-full lg:max-h-[680px]"
         >
           {/* Nova WebGL Core */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,46,48,0.52)_0%,rgba(6,25,28,0.92)_100%)]">
             <NovaBoundary>
               <Canvas
                 camera={{ position: [0, 0, 5.6], fov: 46 }}
-                dpr={[1, 1.5]}
+                dpr={[1, 1.25]}
                 frameloop={reduced || !inView ? "demand" : "always"}
                 gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
               >
@@ -333,7 +346,7 @@ export function NovaProjectsStage({ projects }: { projects: ProjectItem[] }) {
           </div>
 
           {/* Revolving Orbital Ring (Desktop & Tablet) */}
-          <div className="pointer-events-none relative z-10 hidden h-[260px] w-[260px] items-center justify-center sm:flex md:h-[310px] md:w-[310px]">
+          <div className="pointer-events-none relative z-10 hidden h-[260px] w-[260px] items-center justify-center sm:flex sm:h-[290px] sm:w-[290px] md:h-[340px] md:w-[340px] xl:h-[380px] xl:w-[380px]">
             <motion.div
               animate={{ rotate: -activeIndex * 90 }}
               transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 110, damping: 20 }}
@@ -388,7 +401,7 @@ export function NovaProjectsStage({ projects }: { projects: ProjectItem[] }) {
         </div>
 
         {/* Right: Active Project Card */}
-        <div className="od-panel flex flex-col justify-between rounded-xl p-6 lg:h-full lg:max-h-[580px] lg:overflow-y-auto">
+        <div className="od-panel flex flex-col justify-between rounded-xl p-6 md:p-7 lg:h-full lg:max-h-[680px] lg:overflow-y-auto">
           <AnimatePresence mode="wait">
             <motion.article
               key={activeProject.title}
@@ -482,6 +495,7 @@ export function NovaProjectsStage({ projects }: { projects: ProjectItem[] }) {
                   <iframe
                     src={toYouTubeEmbedUrl(activeProject.demoVideo)}
                     title={`${activeProject.title} demo video`}
+                    loading="lazy"
                     className="aspect-video w-full rounded bg-black"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"

@@ -10,6 +10,7 @@ export type FlightSignal = {
   progress: number;
   cruise: boolean;
   paused: boolean;
+  externalPause?: boolean;
   reduced: boolean;
   light: number;
   distance: number;
@@ -79,7 +80,7 @@ export default function TerrainScene({
       failed = true;
       onStatus('unavailable');
     };
-    const maximumScale = Math.min(window.devicePixelRatio, 1.5);
+    const maximumScale = Math.min(window.devicePixelRatio, 1.0);
     let scale = maximumScale;
     const resize = () => {
       renderer.setPixelRatio(scale);
@@ -111,6 +112,10 @@ export default function TerrainScene({
       const delta = Math.min((now - previous) / 1000, 0.05);
       previous = now;
       const state = signal.current;
+      if (announced && state.externalPause) {
+        if (!failed) frame = requestAnimationFrame(render);
+        return;
+      }
       if (!state.paused && !state.reduced) {
         elapsed += delta;
         drift += delta * (state.cruise ? 2.2 : 0.1);
@@ -148,10 +153,10 @@ export default function TerrainScene({
       }
       // Preserve at least one render pixel per CSS pixel; never upscale a half-resolution landscape.
       frames++;
-      if (frames >= 90) {
+      if (frames >= 60) {
         const fps = (frames * 1000) / (now - sample);
-        if (fps < 27 && scale > 1) {
-          scale = Math.max(1, scale - 0.25);
+        if (fps < 45 && scale > 0.75) {
+          scale = Math.max(0.75, scale - 0.125);
           resize();
         }
         frames = 0;

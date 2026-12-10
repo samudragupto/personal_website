@@ -61,6 +61,7 @@ export default function App() {
     progress: 0,
     cruise: false,
     paused: false,
+    externalPause: false,
     reduced: shouldReduceMotion,
     light: 0,
     distance: 0,
@@ -100,6 +101,9 @@ export default function App() {
   });
 
   const onStatus = useCallback((next: "ready" | "unavailable") => setStatus(next), []);
+  const handleNovaActive = useCallback((active: boolean) => {
+    signal.current.externalPause = active;
+  }, []);
 
   const filteredCerts = useMemo(
     () => (certFilter === "all" ? certifications : certifications.filter((item) => item.category === certFilter)),
@@ -447,7 +451,7 @@ export default function App() {
         {/* Portfolio Content Layered Cleanly Over the Odyssey Terrain */}
         <div className="relative z-[3] pt-24 pb-28">
           {/* 01 / HERO */}
-          <section id="home" className="od-section mx-auto flex min-h-[calc(100svh-6rem)] w-full max-w-6xl flex-col justify-center px-6 py-16">
+          <section id="home" className="od-section mx-auto flex min-h-[calc(100svh-6rem)] w-full max-w-[1480px] flex-col justify-center px-6 py-16 sm:px-10 lg:px-14 xl:pl-16 xl:pr-24">
             <div className="text-center">
               <p className="od-eyebrow inline-flex items-center justify-center gap-3">
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#e7d7a8]" />
@@ -482,7 +486,7 @@ export default function App() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-stretch">
+            <div className="mt-10 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-stretch">
               <div className="od-panel rounded-xl p-6">
                 <p className="od-eyebrow">One-minute profile</p>
                 <ul className="mt-3 space-y-2 text-sm text-[#f0efe5]/90">
@@ -574,14 +578,14 @@ export default function App() {
           </div>
 
           {/* 02 / ABOUT & TECHNICAL SKILLS */}
-          <section id="about" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="about" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">02 / ABOUT</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">About</h2>
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#c0c9c3] md:text-base">
               Core profile: systems programming, CUDA acceleration, AI infrastructure, and low-level security engineering.
             </p>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="mt-10 grid gap-8 md:grid-cols-2">
               {skillGroups.map((group) => (
                 <div key={group.title} className="od-panel rounded-xl p-6">
                   <div className="flex items-center justify-between gap-3 border-b border-[#e0e7d8]/12 pb-3">
@@ -601,11 +605,11 @@ export default function App() {
           </section>
 
           {/* 03 / FEATURED */}
-          <section id="featured" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="featured" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">03 / FEATURED</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Featured</h2>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="mt-10 grid gap-8 md:grid-cols-2">
               {pinnedItems.map((item) => (
                 <article key={item.title} className="od-panel rounded-xl p-6 md:p-7">
                   <div className="border-l-2 border-[#d7c79a]/75 pl-5">
@@ -640,6 +644,7 @@ export default function App() {
                         <iframe
                           src={toYouTubeEmbedUrl(findFirstYouTubeLink(item.links)!.href)}
                           title={`${item.title} featured video`}
+                          loading="lazy"
                           className="aspect-video w-full rounded bg-black"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                           referrerPolicy="strict-origin-when-cross-origin"
@@ -654,11 +659,11 @@ export default function App() {
           </section>
 
           {/* 04 / EXPERIENCE */}
-          <section id="experience" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="experience" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">04 / EXPERIENCE</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Experience / Roles</h2>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
               {experienceSections.map((section) => (
                 <article key={section.key} className="od-panel overflow-hidden rounded-xl">
                   <button
@@ -725,11 +730,11 @@ export default function App() {
           </section>
 
           {/* 05 / PROJECTS */}
-          <section id="projects" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="projects" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">05 / PROJECTS</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Projects</h2>
 
-            <NovaProjectsStage projects={topProjects} />
+            <NovaProjectsStage projects={topProjects} onActiveChange={handleNovaActive} />
 
             <div className="mt-10">
               <div>
@@ -750,9 +755,9 @@ export default function App() {
                       exit={{ opacity: 0, height: 0 }}
                       className="overflow-hidden"
                     >
-                      <div className="mt-8 grid gap-6 md:grid-cols-2">
+                      <div className="mt-8 grid gap-8 md:grid-cols-2">
                         {dropdownProjects.map((project) => (
-                          <article key={project.title} className="od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6">
+                          <article key={project.title} className="od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6 md:p-7">
                             <div className="space-y-3">
                               <p className="text-xs uppercase tracking-[0.16em] text-[#d7c79a]">{project.period}</p>
                               <h3 className="font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5]">{project.title}</h3>
@@ -785,6 +790,7 @@ export default function App() {
                                     <iframe
                                       src={toYouTubeEmbedUrl(project.demoVideo)}
                                       title={`${project.title} demo video`}
+                                      loading="lazy"
                                       className="aspect-video w-full rounded bg-black"
                                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                       referrerPolicy="strict-origin-when-cross-origin"
@@ -837,11 +843,11 @@ export default function App() {
           </section>
 
           {/* 06 / EDUCATION */}
-          <section id="education" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="education" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">06 / EDUCATION</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Education</h2>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="mt-10 grid gap-8 md:grid-cols-2">
               {education.map((item) => (
                 <article key={item.institute} className="od-panel rounded-xl p-6">
                   <div className="grid gap-4 sm:grid-cols-[72px_1fr] sm:items-center">
@@ -868,7 +874,7 @@ export default function App() {
           </section>
 
           {/* 07 / CERTIFICATIONS */}
-          <section id="certifications" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="certifications" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">07 / CERTIFICATIONS</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Licenses &amp; Certifications</h2>
 
@@ -889,7 +895,7 @@ export default function App() {
               ))}
             </div>
 
-            <div className="mt-8 grid items-start gap-4 md:grid-cols-2">
+            <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
               {filteredCerts.map((cert) => {
                 const certKey = `${cert.title}-${cert.credentialId}`;
                 const isOpen = Boolean(openCerts[certKey]);
@@ -935,7 +941,7 @@ export default function App() {
           </section>
 
           {/* 08 / LIFE JOURNEY */}
-          <section id="journey" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="journey" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">08 / LIFE JOURNEY</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Life Journey</h2>
 
@@ -1027,12 +1033,12 @@ export default function App() {
           </section>
 
           {/* 09 / AWARDS */}
-          <section id="awards" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="awards" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">09 / AWARDS</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Awards</h2>
             <p className="mt-2 text-xs uppercase tracking-[0.26em] text-[#d7c79a]">AUDI DEST 2026</p>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="mt-10 grid gap-8 md:grid-cols-2">
               {awards.map((award) => (
                 <article key={award.id} className="od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6">
                   <div>
@@ -1088,7 +1094,7 @@ export default function App() {
           </section>
 
           {/* 10 / PUBLICATIONS */}
-          <section id="publications" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="publications" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">10 / PUBLICATIONS</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Publications</h2>
 
@@ -1111,7 +1117,7 @@ export default function App() {
 
             {publicationType === "all" ? (
               <div className="mt-8 space-y-8">
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-8 md:grid-cols-2">
                   {primaryPublications.map((item) => (
                     <article key={item.title} className="od-panel rounded-xl p-6">
                       <a
@@ -1159,7 +1165,7 @@ export default function App() {
                         exit={{ opacity: 0, height: 0 }}
                         className="overflow-hidden"
                       >
-                        <div className="mt-6 grid gap-6 md:grid-cols-2">
+                        <div className="mt-6 grid gap-8 md:grid-cols-2">
                           {dropdownPublications.map((item) => (
                             <article key={item.title} className="od-panel rounded-xl p-6">
                               <a
@@ -1185,7 +1191,7 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <div className="mt-8 grid gap-6 md:grid-cols-2">
+              <div className="mt-8 grid gap-8 md:grid-cols-2">
                 {filteredPublications.map((item) => (
                   <article key={item.title} className="od-panel rounded-xl p-6">
                     <a
@@ -1218,7 +1224,7 @@ export default function App() {
           </section>
 
           {/* 11 / LEETCODE */}
-          <section id="leetcode" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="leetcode" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">11 / PROBLEM SOLVING</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Problem Solving - LeetCode</h2>
 
@@ -1352,7 +1358,7 @@ export default function App() {
           </section>
 
           {/* 12 / CONTACT */}
-          <section id="contact" className="od-section mx-auto w-full max-w-6xl px-6 py-24">
+          <section id="contact" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">12 / CONTACT</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Contact</h2>
 
@@ -1377,7 +1383,7 @@ export default function App() {
           </section>
 
           {/* FOOTER */}
-          <footer className="mx-auto w-full max-w-6xl px-6 py-14">
+          <footer className="mx-auto w-full max-w-[1480px] px-6 py-16 sm:px-10 lg:px-14 xl:pl-16 xl:pr-24">
             <div className="grid gap-10 md:grid-cols-3">
               <div>
                 <p className="od-eyebrow">Arrhat Nag</p>

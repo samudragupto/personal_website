@@ -108,9 +108,9 @@ body {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(224, 231, 216, 0.18);
-  background: linear-gradient(180deg, rgba(13, 33, 35, 0.72) 0%, rgba(13, 33, 35, 0.28) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(180deg, rgba(13, 33, 35, 0.78) 0%, rgba(13, 33, 35, 0.35) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .od-wordmark {
@@ -185,7 +185,7 @@ body {
   display: flex;
   align-items: center;
   gap: 18px;
-  max-width: 780px;
+  max-width: 960px;
   margin: 18px auto 0;
   font-size: 9px;
   font-weight: 500;
@@ -217,11 +217,9 @@ body {
   text-shadow: 0 2px 40px rgba(16, 44, 43, 0.35);
 }
 
-/* Odyssey Portfolio Glass Surfaces */
+/* Odyssey Portfolio Glass Surfaces (no backdrop-filter on scrolling cards for 60fps WebGL scroll) */
 .od-panel {
-  background: rgba(13, 33, 35, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(11, 29, 31, 0.88);
   border: 1px solid rgba(224, 231, 216, 0.17);
   box-shadow:
     0 24px 64px rgba(4, 19, 21, 0.45),
@@ -229,9 +227,7 @@ body {
 }
 
 .od-panel-soft {
-  background: rgba(16, 39, 41, 0.56);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(14, 35, 37, 0.80);
   border: 1px solid rgba(224, 231, 216, 0.14);
 }
 
@@ -350,9 +346,9 @@ body {
   min-height: 68px;
   padding: 0 4.2%;
   border-top: 1px solid rgba(226, 234, 221, 0.18);
-  background: rgba(10, 27, 29, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(10, 27, 29, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   justify-content: space-between;
   align-items: center;

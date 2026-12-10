@@ -110,18 +110,18 @@ void main() {
   float t = 0.12;
   float previousT = t;
   bool hit = false;
-  for(int i=0; i<200; i++) {
+  for(int i=0; i<115; i++) {
     vec3 p = ro+rd*t;
     float h = p.y-terrain(p.xz);
     if(h < 0.001*t+0.002) { hit=true; break; }
     previousT = t;
-    t += max(h*0.22,0.012);
-    if(t>115.0) break;
+    t += max(h*0.30,0.018);
+    if(t>105.0) break;
   }
   if(hit) {
     // Refine the surface instead of exposing the coarse marching steps.
     float lo=previousT, hi=t;
-    for(int i=0;i<5;i++) {
+    for(int i=0;i<4;i++) {
       float mid=(lo+hi)*0.5;
       vec3 point=ro+rd*mid;
       if(point.y < terrain(point.xz)) hi=mid; else lo=mid;
@@ -154,8 +154,8 @@ void main() {
   // crosses the flight path; wind advects both through the world.
   float opticalDepth=0.0;
   float endT=min(t,105.0);
-  for(int j=0;j<20;j++) {
-    float d=(float(j)+0.5)/20.0*endT;
+  for(int j=0;j<10;j++) {
+    float d=(float(j)+0.5)/10.0*endT;
     vec3 p=ro+rd*d;
     vec2 wind=vec2(uTime*0.028,-uTime*0.012);
     vec2 field=p.xz*vec2(0.065,0.10)+wind;
@@ -168,7 +168,7 @@ void main() {
     float density=0.005+exp(-max(p.y,0.0)*0.5)*0.018;
     density+=valley*bank*coverage*0.24;
     density+=ribbons*smoothstep(0.38,0.72,billow)*valley*0.11;
-    opticalDepth+=density*endT/20.0;
+    opticalDepth+=density*endT/10.0;
   }
   float fog=1.0-exp(-opticalDepth);
   if(!hit && rd.y < 0.025) fog=max(fog,0.97);
