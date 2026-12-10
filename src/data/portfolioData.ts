@@ -140,6 +140,7 @@ export const pinnedItems = [
   {
     title: "ETHGlobal 2.0 Mumbai — DarkTrace",
     period: "Nov 2026",
+    image: "/images/journey/ethglobal-mumbai/WhatsApp Image 2026-12-11 at 00.25.47 (1).jpeg",
     summary:
       "Built DarkTrace in 36 hours at ETHGlobal 2.0 in Mumbai: a post-trade MEV forensics and automated restitution engine that pays sandwich-attack victims back in native USDC.",
     details: [

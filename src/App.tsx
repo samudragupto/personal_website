@@ -91,8 +91,7 @@ export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [certFilter, setCertFilter] = useState<CertCategory>("all");
   const [publicationType, setPublicationType] = useState<"all" | PublicationType>("all");
-  const [activeJourney, setActiveJourney] = useState("pycon-africa-2026");
-  const [showAllJourneyPhotos, setShowAllJourneyPhotos] = useState(false);
+  const [expandedJourneyPhotos, setExpandedJourneyPhotos] = useState<Record<string, boolean>>({});
   const [selectedMedia, setSelectedMedia] = useState<{ items: MediaItem[]; index: number } | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [lcLang, setLcLang] = useState<LeetLang>("python");
@@ -110,8 +109,6 @@ export default function App() {
   const certStripRef = useRef<HTMLDivElement>(null);
   const [certMaxTranslate, setCertMaxTranslate] = useState(0);
   const [isDesktop, setIsDesktop] = useState(() => (typeof window !== "undefined" ? window.innerWidth >= 1024 : true));
-  const journeyColRef = useRef<HTMLDivElement>(null);
-  const journeyClickLockRef = useRef(0);
   const awardsRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress: certScrollProgress } = useScroll({
@@ -180,7 +177,6 @@ export default function App() {
     [],
   );
 
-  const activeJourneyEntry = journeyEvents.find((event) => event.id === activeJourney) ?? journeyEvents[0];
   const groupedJourneyEvents = useMemo(
     () =>
       journeyTrackOrder.map((track) => ({
@@ -361,10 +357,6 @@ export default function App() {
   }, [lcLang]);
 
   useEffect(() => {
-    setShowAllJourneyPhotos(false);
-  }, [activeJourney]);
-
-  useEffect(() => {
     const onResize = () => setIsDesktop(window.innerWidth >= 1024);
     onResize();
     window.addEventListener("resize", onResize);
@@ -385,32 +377,6 @@ export default function App() {
     observer.observe(strip);
     return () => observer.disconnect();
   }, [certFilter, isDesktop, shouldReduceMotion, openCerts]);
-
-  useEffect(() => {
-    const col = journeyColRef.current;
-    if (!col) return;
-    const cards = Array.from(col.querySelectorAll<HTMLElement>("[data-journey-id]"));
-    if (!cards.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (Date.now() < journeyClickLockRef.current) return;
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (!visible.length) return;
-        const id = visible[0].target.getAttribute("data-journey-id");
-        if (id) setActiveJourney(id);
-      },
-      {
-        rootMargin: "-25% 0px -45% 0px",
-        threshold: [0.1, 0.35, 0.6],
-      },
-    );
-
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, []);
 
   const scrollToSection = (id: SectionId) => {
     setPaused(false);
@@ -811,6 +777,24 @@ export default function App() {
                         </a>
                       ))}
                     </div>
+
+                    {"image" in item && item.image ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedMedia({ items: [{ type: "image", src: item.image }], index: 0 })}
+                        className="group mt-6 block w-full max-w-3xl overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/40 p-1.5 text-left"
+                      >
+                        <div className="relative aspect-video w-full overflow-hidden rounded">
+                          <img
+                            src={encodeURI(item.image)}
+                            loading="lazy"
+                            alt={item.title}
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          />
+                          <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/45 to-transparent" />
+                        </div>
+                      </button>
+                    ) : null}
 
                     {findFirstYouTubeLink(item.links) ? (
                       <div className="mt-6 w-full max-w-3xl overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/60 p-2">
@@ -1213,203 +1197,185 @@ export default function App() {
             </div>
           </section>
 
-          {/* 08 / LIFE JOURNEY (8A: Scrollytelling Sticky Gallery) */}
-          <section id="journey" className="od-section mx-auto w-full max-w-[1480px] px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
+          {/* 08 / LIFE JOURNEY (International Left + National Right Scrolling Down) */}
+          <section id="journey" className="od-section mx-auto w-full max-w-[1480px] overflow-x-clip px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">08 / LIFE JOURNEY</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Life Journey</h2>
 
-            <div className="mt-10 grid gap-10 lg:grid-cols-[0.85fr_1.3fr] lg:items-start">
-              <div ref={journeyColRef} className="space-y-10 lg:space-y-14">
-                {groupedJourneyEvents.map((group) => (
-                  <div key={group.track} className="space-y-4">
+            <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:items-start">
+              {groupedJourneyEvents.map((group) => {
+                const isInternational = group.track === "International";
+                return (
+                  <div key={group.track} className="space-y-6">
                     <p className="text-xs uppercase tracking-[0.22em] text-[#d7c79a]">{group.track}</p>
-                    <div className="space-y-4 lg:space-y-8">
-                      {group.events.map((event) => (
-                        <button
-                          key={event.id}
-                          data-journey-id={event.id}
-                          type="button"
-                          onClick={() => {
-                            journeyClickLockRef.current = Date.now() + 700;
-                            setActiveJourney(event.id);
-                          }}
-                          className={`od-panel w-full rounded-xl p-5 text-left transition ${
-                            activeJourney === event.id ? "border-[#d7c79a]/80" : "opacity-75 hover:opacity-100"
-                          }`}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-xs uppercase tracking-[0.14em] text-[#d7c79a]">{event.date}</p>
-                            {event.location ? (
-                              <span className="text-[11px] uppercase tracking-wider text-[#c0c9c3]/80">{event.location}</span>
+                    <div className="space-y-8">
+                      {group.events.map((event, eventIndex) => {
+                        const journeyMedia: MediaItem[] = [
+                          ...event.photos.map((src) => ({ type: "image" as const, src })),
+                          ...event.videos.map((src) => ({ type: "video" as const, src })),
+                        ];
+                        const showAll = Boolean(expandedJourneyPhotos[event.id]);
+                        const visiblePhotos = showAll ? event.photos : event.photos.slice(0, 6);
+
+                        return (
+                          <motion.article
+                            key={event.id}
+                            initial={
+                              shouldReduceMotion
+                                ? false
+                                : { opacity: 0, x: isInternational ? -36 : 36, y: 20 }
+                            }
+                            whileInView={{ opacity: 1, x: 0, y: 0 }}
+                            viewport={{ once: true, amount: 0.12 }}
+                            transition={{ duration: 0.5, delay: eventIndex * 0.08 }}
+                            className="od-panel space-y-5 rounded-xl p-6"
+                          >
+                            <div>
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs uppercase tracking-[0.16em] text-[#d7c79a]">{event.date}</p>
+                                {event.location ? (
+                                  <span className="text-[11px] uppercase tracking-wider text-[#c0c9c3]/85">
+                                    {event.location}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <h3 className="mt-2 font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5]">
+                                {event.title}
+                              </h3>
+                              <p className="mt-2 text-sm leading-relaxed text-[#d4dcd3]">{event.details}</p>
+                              {event.bullets && event.bullets.length > 0 ? (
+                                <ul className="mt-3 space-y-1.5 text-sm text-[#c0c9c3]">
+                                  {event.bullets.map((point) => (
+                                    <li key={point}>— {point}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                            </div>
+
+                            <div>
+                              <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Skills Gained</p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {event.skills.map((skill) => (
+                                  <span key={skill} className="od-pill rounded px-2.5 py-1 text-xs text-[#f0efe5]/85">
+                                    {skill}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+
+                            {event.youtube ? (
+                              <div>
+                                <p className="mb-2 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Talk Recording</p>
+                                <div className="overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/60 p-1.5">
+                                  <iframe
+                                    src={toYouTubeEmbedUrl(event.youtube)}
+                                    title={`${event.title} recording`}
+                                    loading="lazy"
+                                    className="aspect-video w-full rounded bg-black"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    referrerPolicy="strict-origin-when-cross-origin"
+                                    allowFullScreen
+                                  />
+                                </div>
+                              </div>
                             ) : null}
-                          </div>
-                          <div className="mt-1.5 flex items-center justify-between gap-4">
-                            <h3 className="font-['Newsreader',Georgia,serif] text-xl text-[#f0efe5]">{event.title}</h3>
-                            {activeJourney === event.id ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
-                          </div>
-                          <p className="mt-2 text-sm text-[#c0c9c3]">{event.summary}</p>
-                        </button>
-                      ))}
+
+                            {event.links && event.links.length > 0 ? (
+                              <div className="flex flex-wrap gap-3">
+                                {event.links.map((linkItem) => (
+                                  <a
+                                    key={linkItem.label}
+                                    href={linkItem.href}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1.5 border border-[#d7c79a]/40 bg-[#d7c79a]/10 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-[#f0efe5] transition hover:bg-[#d7c79a]/20"
+                                  >
+                                    {linkItem.label}
+                                    <ArrowUpRight className="h-3.5 w-3.5" />
+                                  </a>
+                                ))}
+                              </div>
+                            ) : null}
+
+                            {event.photos.length > 0 ? (
+                              <div>
+                                <div className="mb-2.5 flex items-center justify-between gap-3">
+                                  <p className="text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">
+                                    Photos ({event.photos.length})
+                                  </p>
+                                  {event.photos.length > 6 ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setExpandedJourneyPhotos((prev) => ({
+                                          ...prev,
+                                          [event.id]: !prev[event.id],
+                                        }))
+                                      }
+                                      className="text-[11px] uppercase tracking-[0.16em] text-[#f0efe5]/85 underline-offset-4 hover:text-[#d7c79a] hover:underline"
+                                    >
+                                      {showAll ? "Show less" : `Show all (${event.photos.length})`}
+                                    </button>
+                                  ) : null}
+                                </div>
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                  {visiblePhotos.map((photo, imageIndex) => (
+                                    <button
+                                      key={photo}
+                                      type="button"
+                                      onClick={() => setSelectedMedia({ items: journeyMedia, index: imageIndex })}
+                                      className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
+                                    >
+                                      <img
+                                        src={encodeURI(photo)}
+                                        loading="lazy"
+                                        alt={`${event.title} photo ${imageIndex + 1}`}
+                                        className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                                      />
+                                      <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : null}
+
+                            {event.videos.length > 0 ? (
+                              <div>
+                                <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">
+                                  Videos ({event.videos.length})
+                                </p>
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                  {event.videos.map((video, videoIndex) => (
+                                    <button
+                                      key={video}
+                                      type="button"
+                                      onClick={() =>
+                                        setSelectedMedia({
+                                          items: journeyMedia,
+                                          index: event.photos.length + videoIndex,
+                                        })
+                                      }
+                                      className="group relative aspect-video overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left"
+                                    >
+                                      <video
+                                        src={video}
+                                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                        muted
+                                        playsInline
+                                      />
+                                      <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : null}
+                          </motion.article>
+                        );
+                      })}
                     </div>
                   </div>
-                ))}
-              </div>
-
-              <div className="od-panel rounded-xl p-6 md:p-7 lg:sticky lg:top-[110px] lg:max-h-[calc(100svh-12rem)] lg:self-start lg:overflow-y-auto">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeJourneyEntry.id}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs uppercase tracking-[0.16em] text-[#d7c79a]">
-                          {activeJourneyEntry.track} · {activeJourneyEntry.date}
-                        </p>
-                        {activeJourneyEntry.location ? (
-                          <span className="text-xs text-[#c0c9c3]">{activeJourneyEntry.location}</span>
-                        ) : null}
-                      </div>
-                      <h3 className="mt-2 font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5]">
-                        {activeJourneyEntry.title}
-                      </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-[#d4dcd3]">{activeJourneyEntry.details}</p>
-                      {activeJourneyEntry.bullets && activeJourneyEntry.bullets.length > 0 ? (
-                        <ul className="mt-3 space-y-1.5 text-sm text-[#c0c9c3]">
-                          {activeJourneyEntry.bullets.map((point) => (
-                            <li key={point}>— {point}</li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </div>
-
-                    <div>
-                      <p className="mb-3 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Skills Gained</p>
-                      <div className="flex flex-wrap gap-2">
-                        {activeJourneyEntry.skills.map((skill) => (
-                          <span key={skill} className="od-pill rounded px-3 py-1 text-xs text-[#f0efe5]/85">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {activeJourneyEntry.youtube ? (
-                      <div>
-                        <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Talk Recording</p>
-                        <div className="overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/60 p-1.5">
-                          <iframe
-                            src={toYouTubeEmbedUrl(activeJourneyEntry.youtube)}
-                            title={`${activeJourneyEntry.title} recording`}
-                            loading="lazy"
-                            className="aspect-video w-full rounded bg-black"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerPolicy="strict-origin-when-cross-origin"
-                            allowFullScreen
-                          />
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {activeJourneyEntry.links && activeJourneyEntry.links.length > 0 ? (
-                      <div className="flex flex-wrap gap-3">
-                        {activeJourneyEntry.links.map((linkItem) => (
-                          <a
-                            key={linkItem.label}
-                            href={linkItem.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 border border-[#d7c79a]/40 bg-[#d7c79a]/10 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-[#f0efe5] transition hover:bg-[#d7c79a]/20"
-                          >
-                            {linkItem.label}
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </a>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    {activeJourneyEntry.photos.length > 0 ? (
-                      <div>
-                        <div className="mb-3 flex items-center justify-between gap-3">
-                          <p className="text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">
-                            Photos ({activeJourneyEntry.photos.length})
-                          </p>
-                          {activeJourneyEntry.photos.length > 6 ? (
-                            <button
-                              type="button"
-                              onClick={() => setShowAllJourneyPhotos((prev) => !prev)}
-                              className="text-[11px] uppercase tracking-[0.16em] text-[#f0efe5]/85 underline-offset-4 hover:text-[#d7c79a] hover:underline"
-                            >
-                              {showAllJourneyPhotos ? "Show less" : `Show all (${activeJourneyEntry.photos.length})`}
-                            </button>
-                          ) : null}
-                        </div>
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                          {(showAllJourneyPhotos
-                            ? activeJourneyEntry.photos
-                            : activeJourneyEntry.photos.slice(0, 6)
-                          ).map((photo, imageIndex) => {
-                            const journeyMedia: MediaItem[] = [
-                              ...activeJourneyEntry.photos.map((src) => ({ type: "image" as const, src })),
-                              ...activeJourneyEntry.videos.map((src) => ({ type: "video" as const, src })),
-                            ];
-                            return (
-                              <button
-                                key={photo}
-                                type="button"
-                                onClick={() => setSelectedMedia({ items: journeyMedia, index: imageIndex })}
-                                className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
-                              >
-                                <img
-                                  src={encodeURI(photo)}
-                                  loading="lazy"
-                                  alt={`${activeJourneyEntry.title} photo ${imageIndex + 1}`}
-                                  className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
-                                />
-                                <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {activeJourneyEntry.videos.length > 0 && (
-                      <div>
-                        <p className="mb-3 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Videos ({activeJourneyEntry.videos.length})</p>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {activeJourneyEntry.videos.map((video, videoIndex) => {
-                            const journeyMedia: MediaItem[] = [
-                              ...activeJourneyEntry.photos.map((src) => ({ type: "image" as const, src })),
-                              ...activeJourneyEntry.videos.map((src) => ({ type: "video" as const, src })),
-                            ];
-                            return (
-                              <button
-                                key={video}
-                                type="button"
-                                onClick={() =>
-                                  setSelectedMedia({
-                                    items: journeyMedia,
-                                    index: activeJourneyEntry.photos.length + videoIndex,
-                                  })
-                                }
-                                className="group relative aspect-video overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left"
-                              >
-                                <video src={video} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" muted playsInline />
-                                <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+                );
+              })}
             </div>
           </section>
 
@@ -1419,7 +1385,7 @@ export default function App() {
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Awards</h2>
             <p className="mt-2 text-xs uppercase tracking-[0.26em] text-[#d7c79a]">AUDI DEST 2026</p>
 
-            <div className="mt-10 grid gap-8 md:grid-cols-2">
+            <div className="mt-10 grid items-start gap-8 md:grid-cols-2">
               {awards.map((award, awardIndex) => {
                 const awardMedia: MediaItem[] = [
                   ...award.photos.map((src) => ({ type: "image" as const, src })),
@@ -1433,7 +1399,7 @@ export default function App() {
                       ? undefined
                       : { x: awardIndex === 0 ? awardLeftX : awardRightX, opacity: awardOpacity }
                   }
-                  className="od-panel flex h-full flex-col justify-between gap-5 rounded-xl p-6"
+                  className="od-panel flex flex-col gap-5 rounded-xl p-6"
                 >
                   <div>
                     <p className="text-xs uppercase tracking-[0.14em] text-[#d7c79a]">{award.date}</p>
