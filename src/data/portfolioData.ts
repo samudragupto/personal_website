@@ -216,6 +216,7 @@ export const pinnedItems: PinnedItem[] = [
   {
     title: "PROMPTWARS X HACKARENA 2026 — 1st Place Winner (₹10,000)",
     period: "1 Oct 2026",
+    image: "/images/awards/promptwarsdrmgr/igexport-Dd-MOv6EtFT-6.webp",
     fullWidth: true,
     summary:
       "Secured 1st Place (₹10,000) out of 242 participants, 172 project submissions, and 10 shortlisted finalist teams in a 4-hour AI product sprint organized by the Department of Data Science, Dr. M.G.R. Educational and Research Institute alongside Google for Developers and Hack2Skill.",
@@ -997,7 +998,7 @@ export const awards: AwardItem[] = [
     fullWidth: true,
     description:
       "Competed against 242 participants across 172 project submissions and 10 shortlisted finalist teams in a 4-hour AI product hackathon organized by the Department of Data Science, Dr. M.G.R. Educational and Research Institute alongside Google for Developers and Hack2Skill.",
-    photos: [],
+    photos: ["/images/awards/promptwarsdrmgr/igexport-Dd-MOv6EtFT-6.webp"],
     videos: [],
   },
   {

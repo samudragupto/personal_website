@@ -1421,7 +1421,7 @@ export default function App() {
                       {award.photos.length > 0 ? (
                         <div>
                           <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Photos ({award.photos.length})</p>
-                          <div className="grid grid-cols-2 gap-3">
+                          <div className={`grid gap-3 ${award.photos.length === 1 ? "max-w-3xl grid-cols-1" : "grid-cols-2"}`}>
                             {award.photos.map((photo, index) => (
                               <button
                                 key={photo}
@@ -1430,7 +1430,7 @@ export default function App() {
                                 className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
                               >
                                 <img
-                                  src={photo}
+                                  src={encodeURI(photo)}
                                   alt={`${award.title} photo ${index + 1}`}
                                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                 />
