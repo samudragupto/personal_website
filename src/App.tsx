@@ -31,7 +31,9 @@ import { CountUp, MagneticLink } from "@/components/ui/MotionPrimitives";
 import {
   ALL_OTHER_PROJECTS,
   ALL_PROJECTS,
+  RESUME_URL,
   TOP_FEATURED_PROJECTS,
+  UPWORK_URL,
   awards,
   certifications,
   education,
@@ -617,7 +619,7 @@ export default function App() {
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </MagneticLink>
                   <MagneticLink
-                    href="/assets/resume.pdf"
+                    href={RESUME_URL}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 border border-[#e0e7d8]/25 bg-[#f0efe5]/5 px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:border-[#d7c79a]/60"
@@ -649,6 +651,9 @@ export default function App() {
                   </a>
                   <a href="https://medium.com/@arrhatnag1" target="_blank" rel="noreferrer" className="hover:text-[#f0efe5]">
                     Medium
+                  </a>
+                  <a href={UPWORK_URL} target="_blank" rel="noreferrer" className="hover:text-[#f0efe5]">
+                    Upwork
                   </a>
                 </div>
               </div>
@@ -749,7 +754,7 @@ export default function App() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{ duration: 0.45, delay: itemIndex * 0.06 }}
-                  className="od-panel rounded-xl p-6 md:p-7"
+                  className={`od-panel rounded-xl p-6 md:p-7${item.fullWidth ? " md:col-span-2" : ""}`}
                 >
                   <div className="border-l-2 border-[#d7c79a]/75 pl-5">
                     <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#d7c79a]">
@@ -763,25 +768,27 @@ export default function App() {
                         <li key={point}>— {point}</li>
                       ))}
                     </ul>
-                    <div className="mt-5 flex flex-wrap gap-3">
-                      {item.links.map((linkItem) => (
-                        <a
-                          key={linkItem.label}
-                          href={linkItem.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 border border-[#d7c79a]/40 bg-[#d7c79a]/10 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-[#f0efe5] transition hover:bg-[#d7c79a]/20"
-                        >
-                          {linkItem.label}
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      ))}
-                    </div>
+                    {item.links.length > 0 ? (
+                      <div className="mt-5 flex flex-wrap gap-3">
+                        {item.links.map((linkItem) => (
+                          <a
+                            key={linkItem.label}
+                            href={linkItem.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 border border-[#d7c79a]/40 bg-[#d7c79a]/10 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-[#f0efe5] transition hover:bg-[#d7c79a]/20"
+                          >
+                            {linkItem.label}
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        ))}
+                      </div>
+                    ) : null}
 
-                    {"image" in item && item.image ? (
+                    {item.image ? (
                       <button
                         type="button"
-                        onClick={() => setSelectedMedia({ items: [{ type: "image", src: item.image }], index: 0 })}
+                        onClick={() => item.image && setSelectedMedia({ items: [{ type: "image", src: item.image }], index: 0 })}
                         className="group mt-6 block w-full max-w-3xl overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/40 p-1.5 text-left"
                       >
                         <div className="relative aspect-video w-full overflow-hidden rounded">
@@ -1383,7 +1390,6 @@ export default function App() {
           <section id="awards" ref={awardsRef} className="od-section mx-auto w-full max-w-[1480px] overflow-x-clip px-6 py-28 sm:px-10 lg:px-14 lg:py-32 xl:pl-16 xl:pr-24">
             <span className="od-eyebrow">09 / AWARDS</span>
             <h2 className="od-section-heading mt-3 text-4xl md:text-5xl">Awards</h2>
-            <p className="mt-2 text-xs uppercase tracking-[0.26em] text-[#d7c79a]">AUDI DEST 2026</p>
 
             <div className="mt-10 grid items-start gap-8 md:grid-cols-2">
               {awards.map((award, awardIndex) => {
@@ -1391,68 +1397,75 @@ export default function App() {
                   ...award.photos.map((src) => ({ type: "image" as const, src })),
                   ...award.videos.map((src) => ({ type: "video" as const, src })),
                 ];
+                const pairedIndex = awards.slice(0, awardIndex).filter((a) => !a.fullWidth).length;
                 return (
                 <motion.article
                   key={award.id}
                   style={
                     shouldReduceMotion || !isDesktop
                       ? undefined
-                      : { x: awardIndex === 0 ? awardLeftX : awardRightX, opacity: awardOpacity }
+                      : award.fullWidth
+                        ? { opacity: awardOpacity }
+                        : { x: pairedIndex % 2 === 0 ? awardLeftX : awardRightX, opacity: awardOpacity }
                   }
-                  className="od-panel flex flex-col gap-5 rounded-xl p-6"
+                  className={`od-panel flex flex-col gap-5 rounded-xl p-6${award.fullWidth ? " md:col-span-2" : ""}`}
                 >
                   <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-[#d7c79a]">{award.date}</p>
+                    <p className="text-xs uppercase tracking-[0.14em] text-[#d7c79a]">{award.event} · {award.date}</p>
                     <h3 className="mt-1 font-['Newsreader',Georgia,serif] text-2xl text-[#f0efe5]">{award.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#d4dcd3]">{award.description}</p>
                   </div>
 
-                  <div className="space-y-4">
-                    <div>
-                      <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Photos ({award.photos.length})</p>
-                      <div className="grid grid-cols-2 gap-3">
-                        {award.photos.map((photo, index) => (
-                          <button
-                            key={photo}
-                            type="button"
-                            onClick={() => setSelectedMedia({ items: awardMedia, index })}
-                            className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
-                          >
-                            <img
-                              src={photo}
-                              alt={`${award.title} photo ${index + 1}`}
-                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                            />
-                            <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/55 to-transparent" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {award.videos.length > 0 ? (
-                      <div>
-                        <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Videos ({award.videos.length})</p>
-                        <div className="grid gap-3">
-                          {award.videos.map((video, videoIndex) => (
-                            <button
-                              key={video}
-                              type="button"
-                              onClick={() =>
-                                setSelectedMedia({
-                                  items: awardMedia,
-                                  index: award.photos.length + videoIndex,
-                                })
-                              }
-                              className="group relative aspect-video overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left"
-                            >
-                              <video src={video} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" muted playsInline />
-                              <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
-                            </button>
-                          ))}
+                  {award.photos.length > 0 || award.videos.length > 0 ? (
+                    <div className="space-y-4">
+                      {award.photos.length > 0 ? (
+                        <div>
+                          <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Photos ({award.photos.length})</p>
+                          <div className="grid grid-cols-2 gap-3">
+                            {award.photos.map((photo, index) => (
+                              <button
+                                key={photo}
+                                type="button"
+                                onClick={() => setSelectedMedia({ items: awardMedia, index })}
+                                className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
+                              >
+                                <img
+                                  src={photo}
+                                  alt={`${award.title} photo ${index + 1}`}
+                                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                />
+                                <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/55 to-transparent" />
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    ) : null}
-                  </div>
+                      ) : null}
+
+                      {award.videos.length > 0 ? (
+                        <div>
+                          <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Videos ({award.videos.length})</p>
+                          <div className="grid gap-3">
+                            {award.videos.map((video, videoIndex) => (
+                              <button
+                                key={video}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedMedia({
+                                    items: awardMedia,
+                                    index: award.photos.length + videoIndex,
+                                  })
+                                }
+                                className="group relative aspect-video overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left"
+                              >
+                                <video src={video} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" muted playsInline />
+                                <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </motion.article>
                 );
               })}
@@ -1743,7 +1756,7 @@ export default function App() {
                     <ArrowUpRight className="h-4 w-4" />
                   </MagneticLink>
                   <MagneticLink
-                    href="/assets/resume.pdf"
+                    href={RESUME_URL}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 border border-[#e0e7d8]/25 bg-[#f0efe5]/5 px-5 py-3 text-xs uppercase tracking-[0.16em] text-[#f0efe5] transition hover:border-[#d7c79a]/60"
@@ -1762,6 +1775,9 @@ export default function App() {
                   </a>
                   <a href="https://leetcode.com/u/Arrhat/" target="_blank" rel="noreferrer" className="hover:text-[#f0efe5]">
                     LeetCode
+                  </a>
+                  <a href={UPWORK_URL} target="_blank" rel="noreferrer" className="hover:text-[#f0efe5]">
+                    Upwork
                   </a>
                 </div>
               </div>
@@ -1814,7 +1830,7 @@ export default function App() {
                     arrhat@arrhat.com
                     <ArrowUpRight className="h-4 w-4" />
                   </a>
-                  <a href="/assets/resume.pdf" target="_blank" rel="noreferrer" className="od-pill inline-flex items-center justify-between rounded px-3 py-2 hover:border-[#d7c79a]/50">
+                  <a href={RESUME_URL} target="_blank" rel="noreferrer" className="od-pill inline-flex items-center justify-between rounded px-3 py-2 hover:border-[#d7c79a]/50">
                     Resume / CV
                     <ArrowUpRight className="h-4 w-4" />
                   </a>
@@ -1824,6 +1840,10 @@ export default function App() {
                   </a>
                   <a href="https://medium.com/@arrhatnag1" target="_blank" rel="noreferrer" className="od-pill inline-flex items-center justify-between rounded px-3 py-2 hover:border-[#d7c79a]/50">
                     Medium
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                  <a href={UPWORK_URL} target="_blank" rel="noreferrer" className="od-pill inline-flex items-center justify-between rounded px-3 py-2 hover:border-[#d7c79a]/50">
+                    Upwork
                     <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>
@@ -1961,8 +1981,11 @@ export default function App() {
               <a href="mailto:arrhat@arrhat.com" className="inline-flex items-center gap-1.5 hover:text-[#f0efe5]">
                 arrhat@arrhat.com <ArrowUpRight size={14} />
               </a>
-              <a href="/assets/resume.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-[#f0efe5]">
+              <a href={RESUME_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-[#f0efe5]">
                 Resume / CV <ArrowUpRight size={14} />
+              </a>
+              <a href={UPWORK_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-[#f0efe5]">
+                Upwork <ArrowUpRight size={14} />
               </a>
             </div>
           </div>
