@@ -789,14 +789,14 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => item.image && setSelectedMedia({ items: [{ type: "image", src: item.image }], index: 0 })}
-                        className="group mt-6 block w-full max-w-3xl overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/40 p-1.5 text-left"
+                        className="group mx-auto mt-6 block w-full max-w-3xl overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/40 p-1.5 text-left"
                       >
                         <div className="relative aspect-video w-full overflow-hidden rounded">
                           <img
                             src={encodeURI(item.image)}
                             loading="lazy"
                             alt={item.title}
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                           />
                           <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/45 to-transparent" />
                         </div>
@@ -804,7 +804,7 @@ export default function App() {
                     ) : null}
 
                     {findFirstYouTubeLink(item.links) ? (
-                      <div className="mt-6 w-full max-w-3xl overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/60 p-2">
+                      <div className="mx-auto mt-6 w-full max-w-3xl overflow-hidden rounded-lg border border-[#e0e7d8]/20 bg-black/60 p-2">
                         <iframe
                           src={toYouTubeEmbedUrl(findFirstYouTubeLink(item.links)!.href)}
                           title={`${item.title} featured video`}
@@ -1325,19 +1325,19 @@ export default function App() {
                                     </button>
                                   ) : null}
                                 </div>
-                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                <div className="flex flex-wrap justify-center gap-3">
                                   {visiblePhotos.map((photo, imageIndex) => (
                                     <button
                                       key={photo}
                                       type="button"
                                       onClick={() => setSelectedMedia({ items: journeyMedia, index: imageIndex })}
-                                      className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#e0e7d8]/20"
+                                      className="group relative aspect-[4/3] w-[calc(50%-0.375rem)] overflow-hidden rounded-lg border border-[#e0e7d8]/20 sm:w-[calc(33.333%-0.5rem)]"
                                     >
                                       <img
                                         src={encodeURI(photo)}
                                         loading="lazy"
                                         alt={`${event.title} photo ${imageIndex + 1}`}
-                                        className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                                        className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-110"
                                       />
                                       <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/60 to-transparent" />
                                     </button>
@@ -1351,7 +1351,7 @@ export default function App() {
                                 <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">
                                   Videos ({event.videos.length})
                                 </p>
-                                <div className="grid gap-3 sm:grid-cols-2">
+                                <div className="flex flex-wrap justify-center gap-3">
                                   {event.videos.map((video, videoIndex) => (
                                     <button
                                       key={video}
@@ -1362,7 +1362,7 @@ export default function App() {
                                           index: event.photos.length + videoIndex,
                                         })
                                       }
-                                      className="group relative aspect-video overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left"
+                                      className="group relative aspect-video w-full overflow-hidden rounded-lg border border-[#e0e7d8]/20 text-left sm:w-[calc(50%-0.375rem)]"
                                     >
                                       <video
                                         src={video}
@@ -1421,7 +1421,7 @@ export default function App() {
                       {award.photos.length > 0 ? (
                         <div>
                           <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Photos ({award.photos.length})</p>
-                          <div className={`grid gap-3 ${award.photos.length === 1 ? "max-w-3xl grid-cols-1" : "grid-cols-2"}`}>
+                          <div className={`mx-auto grid gap-3 ${award.photos.length === 1 ? "max-w-3xl grid-cols-1" : "grid-cols-2"}`}>
                             {award.photos.map((photo, index) => (
                               <button
                                 key={photo}
@@ -1432,7 +1432,7 @@ export default function App() {
                                 <img
                                   src={encodeURI(photo)}
                                   alt={`${award.title} photo ${index + 1}`}
-                                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                  className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                                 />
                                 <span className="absolute inset-0 bg-gradient-to-t from-[#0b1c1e]/55 to-transparent" />
                               </button>
@@ -1444,7 +1444,7 @@ export default function App() {
                       {award.videos.length > 0 ? (
                         <div>
                           <p className="mb-2.5 text-[11px] uppercase tracking-[0.24em] text-[#d7c79a]">Videos ({award.videos.length})</p>
-                          <div className="grid gap-3">
+                          <div className={`mx-auto grid gap-3 ${award.videos.length === 1 ? "max-w-3xl grid-cols-1" : "sm:grid-cols-2"}`}>
                             {award.videos.map((video, videoIndex) => (
                               <button
                                 key={video}
