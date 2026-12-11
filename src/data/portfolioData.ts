@@ -26,6 +26,9 @@ export type DemoWindowProps = {
 
 export const SCRAMBLE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
+export const RESUME_URL = "https://drive.google.com/drive/folders/1kal17Oslo4xXaKa7F97Hug0hpRGmilsP?usp=sharing";
+export const UPWORK_URL = "https://www.upwork.com/freelancers/~01416572567f057850";
+
 export const navItems: Array<{ label: string; id: SectionId }> = [
   { label: "Home", id: "home" },
   { label: "About", id: "about" },
@@ -136,7 +139,17 @@ export const certifications = [
   },
 ];
 
-export const pinnedItems = [
+export type PinnedItem = {
+  title: string;
+  period: string;
+  image?: string;
+  fullWidth?: boolean;
+  summary: string;
+  details: string[];
+  links: Array<{ label: string; href: string }>;
+};
+
+export const pinnedItems: PinnedItem[] = [
   {
     title: "ETHGlobal 2.0 Mumbai — DarkTrace",
     period: "Nov 2026",
@@ -200,6 +213,20 @@ export const pinnedItems = [
       },
     ],
   },
+  {
+    title: "PROMPTWARS X HACKARENA 2026 — 1st Place Winner (₹10,000)",
+    period: "1 Oct 2026",
+    image: "/images/awards/promptwarsdrmgr/igexport-Dd-MOv6EtFT-6.webp",
+    fullWidth: true,
+    summary:
+      "Secured 1st Place (₹10,000) out of 242 participants, 172 project submissions, and 10 shortlisted finalist teams in a 4-hour AI product sprint organized by the Department of Data Science, Dr. M.G.R. Educational and Research Institute alongside Google for Developers and Hack2Skill.",
+    details: [
+      "Built and shipped a working AI product in under 240 minutes with zero room for hallucinations, razor-sharp prompt architecture, and ruthless prioritization.",
+      "Vibe Coding with Engineering Rigor: paired fast AI-assisted development with defensive prompt design and strict edge-case handling.",
+      "Speed is a Feature: translated raw ideas into complete working user journeys in under 4 hours through clear system design.",
+    ],
+    links: [],
+  },
 ];
 
 export type ExperienceEntry = {
@@ -236,6 +263,18 @@ export const experienceSections: Array<{
           { label: "GitHub", href: "https://github.com/samudragupto/darktrace" },
           { label: "ETHGlobal Showcase", href: "https://ethglobal.com/showcase/darktrace-2d5jk" },
         ],
+      },
+      {
+        role: "1st Place Winner (₹10,000) — PROMPTWARS X HACKARENA 2026",
+        org: "Dept. of Data Science, Dr. M.G.R. Educational and Research Institute · Google for Developers · Hack2Skill",
+        period: "1 Oct 2026",
+        location: "Chennai, Tamil Nadu, India",
+        details: [
+          "Secured 1st Place (₹10,000) out of 242 participants across 172 project submissions and 10 shortlisted finalist teams in a 4-hour AI build.",
+          "Combined rapid AI-assisted prototyping with defensive prompt architecture, edge-case handling, and clear system design under a 240-minute deadline.",
+        ],
+        skills: ["Prompt Architecture", "AI Systems", "Rapid Prototyping", "Edge-Case Engineering"],
+        links: [],
       },
       {
         role: "Top 10 Finalist - GenAI Zurich Hackathon 2026 (Remote)",
@@ -684,39 +723,79 @@ export const education = [
 ];
 
 export const technicalSkills = {
-  languages: ["Python", "C++", "JavaScript", "C", "x86 Assembly (NASM)", "SQL", "HTML/CSS", "Embedded C", "PowerShell"],
+  languages: [
+    "CUDA",
+    "C++",
+    "C",
+    "Python",
+    "x86-64 Assembly (NASM)",
+    "TypeScript",
+    "JavaScript",
+    "Solidity",
+    "GLSL",
+    "SQL",
+    "HTML/CSS",
+    "Embedded C",
+    "PowerShell",
+  ],
   frameworks: [
-    "Flask",
-    "React.js",
-    "Node.js",
-    "Socket.IO",
+    "PyTorch",
+    "TensorRT",
+    "ONNX Runtime",
+    "OpenAI Triton",
+    "cuda.tile (cuTile)",
+    "NVIDIA Thrust",
+    "cuBLAS",
+    "cuRAND",
+    "OpenGL",
+    "Three.js",
+    "React",
+    "Next.js",
+    "FastAPI",
     "Streamlit",
-    "NumPy",
-    "Pandas",
-    "Matplotlib",
-    "Seaborn",
-    "Plotly",
+    "Apache Kafka",
+    "XGBoost",
     "scikit-learn",
     "TensorFlow",
-    "PyTorch",
-    "XGBoost",
-    "Chart.js",
-    "bcrypt",
+    "pytest",
+    "Hypothesis",
+    "SHAP",
+    "NumPy",
+    "Pandas",
+    "Plotly",
+    "Node.js",
   ],
-  tools: ["Git", "GitHub Actions", "Docker", "VS Code", "QEMU", "MongoDB Atlas", "PostgreSQL", "SQLite", "Arduino IDE", "npm"],
+  tools: [
+    "Git",
+    "GitHub Actions",
+    "Docker",
+    "QEMU",
+    "Ollama",
+    "Qdrant",
+    "Redis",
+    "PostgreSQL",
+    "SQLite",
+    "Arc Studio",
+    "IBM watsonx",
+    "Hugging Face",
+    "VS Code",
+    "ruff / mypy",
+  ],
   domains: [
-    "REST APIs",
-    "WebSocket",
-    "CI/CD",
-    "GenAI (Gemini)",
-    "Computer Vision",
-    "OCR",
-    "IoT",
-    "Systems Programming",
-    "Firmware Security",
-    "Malware Analysis",
-    "Low-Level Programming",
-    "Embedded Systems",
+    "GPU Kernel Engineering",
+    "L2-Cache Optimization",
+    "LLM Inference & PagedAttention",
+    "Operating Systems & Bootloaders",
+    "SIMD (XMM)",
+    "Bare-Metal Firmware Forensics",
+    "Robotics Trajectory Optimization (MPPI)",
+    "Reinforcement Learning (OpenEnv)",
+    "Local RAG & AI Agents",
+    "Uniswap v4 Hooks & EIP-1153",
+    "MEV Forensics & Web3",
+    "Distributed Systems & SSE",
+    "Computer Vision & OCR",
+    "Cybersecurity & IDS",
     "DS & Algorithms",
   ],
 };
@@ -899,7 +978,29 @@ export const journeyEvents: JourneyEvent[] = [
 
 export const journeyTrackOrder = ["International", "National"] as const;
 
-export const awards = [
+export type AwardItem = {
+  id: string;
+  event: string;
+  title: string;
+  date: string;
+  fullWidth?: boolean;
+  description: string;
+  photos: string[];
+  videos: string[];
+};
+
+export const awards: AwardItem[] = [
+  {
+    id: "promptwars-hackarena-2026",
+    event: "PROMPTWARS X HACKARENA 2026",
+    title: "1st Place (Winner — ₹10,000)",
+    date: "1 Oct 2026",
+    fullWidth: true,
+    description:
+      "Competed against 242 participants across 172 project submissions and 10 shortlisted finalist teams in a 4-hour AI product hackathon organized by the Department of Data Science, Dr. M.G.R. Educational and Research Institute alongside Google for Developers and Hack2Skill.",
+    photos: ["/images/awards/promptwarsdrmgr/igexport-Dd-MOv6EtFT-6.webp"],
+    videos: [],
+  },
   {
     id: "audi-international-collab",
     event: "AUDI DEST 2026",
